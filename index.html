@@ -12,7 +12,7 @@
       /* Warna Latar Belakang Luar (Desktop) */
       --bg-outer: #111111;
 
-      /* --- TOMBOL 1: BUKA UNDANGAN (Page 1) --- */
+      /* --- TOMBOL 1: BUKA UNDANGAN (Halaman 1 / Cover) --- */
       --btn1-bottom: 12%;
       --btn1-left: 50%;
       --btn1-width: auto;
@@ -22,15 +22,21 @@
       --btn1-bg: #ffffff;
       --btn1-text: #1a1a1a;
 
+      /* --- LAYAR LOADING (Saat Pindah dari Cover ke Halaman Isi) --- */
+      --loading-bg: rgba(17, 17, 17, 0.95);
+      --loading-text: #ffffff;
+      --loading-spinner: #ffffff;
+      --loading-font-size: 13px;
+
       /* --- TOMBOL MUSIK: DI ATAS PIRINGAN HITAM (Page 2) --- */
-      --music-top: 32%;          /* Geser naik/turun (makin kecil = makin ke atas) */
-      --music-left: 75%;         /* Geser kiri/kanan (makin besar = makin ke kanan) */
-      --music-width: 52px;       /* Lebar tombol */
-      --music-height: 52px;      /* Tinggi tombol (samakan dgn width biar bulat) */
-      --music-font-size: 18px;   /* Ukuran ikon ▶ / ❚❚ */
-      --music-radius: 999px;     /* 999px = bulat sempurna */
-      --music-bg: rgba(255, 255, 255, 0.72); /* Warna agak transparan */
-      --music-text: #111111;     /* Warna ikon */
+      --music-top: 32%;
+      --music-left: 75%;
+      --music-width: 52px;
+      --music-height: 52px;
+      --music-font-size: 18px;
+      --music-radius: 999px;
+      --music-bg: rgba(255, 255, 255, 0.72);
+      --music-text: #111111;
 
       /* --- TOMBOL 2: GOOGLE MAPS (Page 3) --- */
       --btn3-bottom: 14%;
@@ -93,12 +99,39 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
+    body.cover-locked {
+      overflow: hidden;
+      height: 100dvh;
+    }
+
     .invitation-wrapper {
       width: 100%;
       max-width: 480px;
       display: flex;
       flex-direction: column;
       gap: 0px;
+    }
+
+    /* Halaman 1 (Cover) berdiri sendiri penuh satu layar */
+    .cover-screen {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-height: 854px;
+      overflow: hidden;
+      background-color: #181818;
+      flex-shrink: 0;
+    }
+
+    /* Bagian isi tersembunyi sampai tombol Buka Undangan diklik */
+    .content-screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .content-screen.is-visible {
+      display: flex;
     }
 
     .section-box {
@@ -109,12 +142,45 @@
       background-color: #181818;
     }
 
+    .cover-screen video,
     .section-box video,
     .section-box img.bg-media {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    /* Layar Loading saat transisi dari Cover ke Bagian Isi */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--loading-bg);
+      color: var(--loading-text);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 999;
+      font-size: var(--loading-font-size);
+    }
+
+    .loading-overlay.is-active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top-color: var(--loading-spinner);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     .overlay-btn {
@@ -145,7 +211,6 @@
       color: var(--btn1-text);
     }
 
-    /* Tombol musik bulat di atas piringan hitam Page 2 */
     .btn-music {
       position: absolute;
       top: var(--music-top);
@@ -205,7 +270,6 @@
       color: var(--copy2-text);
     }
 
-    /* Kotak RSVP & Ucapan di Page 8 */
     .rsvp-container {
       position: absolute;
       top: var(--rsvp-top);
@@ -301,166 +365,219 @@
     }
   </style>
 </head>
-<body>
+<body class="cover-locked">
 
-  <!-- FILE MUSIK LATAR (UPLOAD DENGAN NAMA music.mp3) -->
+  <!-- FILE MUSIK LATAR -->
   <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
 
+  <!-- LAYAR LOADING SAAT MENUJU HALAMAN KEDUA (ISI) -->
+  <div class="loading-overlay" id="loadingScreen">
+    <div class="spinner"></div>
+    <div>Memuat halaman undangan...</div>
+  </div>
+
   <main class="invitation-wrapper">
-    <!-- PAGE 1: COVER + TOMBOL BUKA UNDANGAN -->
-    <section class="section-box" id="page-1">
-      <video class="scroll-video" src="page1.mp4" muted playsinline preload="auto" autoplay></video>
-      <button class="overlay-btn btn-open" onclick="openInvitation()">
+    <!-- HALAMAN 1: COVER TERPISAH -->
+    <section class="cover-screen" id="cover-page">
+      <video id="coverVideo" src="page1.mp4" muted playsinline preload="auto" autoplay></video>
+      <button class="overlay-btn btn-open" onclick="openInvitationWithLoading()">
         Buka Undangan
       </button>
     </section>
 
-    <!-- PAGE 2 + TOMBOL MUSIK DI ATAS PIRINGAN HITAM -->
-    <section class="section-box" id="page-2">
-      <video class="scroll-video" src="page2.mp4" muted playsinline preload="metadata"></video>
-      <button class="btn-music" id="musicBtn" onclick="toggleMusic()" aria-label="Kontrol Musik">▶</button>
-    </section>
+    <!-- HALAMAN 2: BAGIAN ISI (PAGE 2 S.D. PAGE 9) -->
+    <div class="content-screen" id="content-page">
+      <!-- PAGE 2 + TOMBOL MUSIK DI ATAS PIRINGAN HITAM -->
+      <section class="section-box" id="page-2">
+        <video class="scroll-video" src="page2.mp4" muted playsinline preload="auto"></video>
+        <button class="btn-music" id="musicBtn" onclick="toggleMusic()" aria-label="Kontrol Musik">▶</button>
+      </section>
 
-    <!-- PAGE 3: TOMBOL BUKA GMAPS -->
-    <section class="section-box" id="page-3">
-      <video class="scroll-video" src="page3.mp4" muted playsinline preload="metadata"></video>
-      <!-- GANTI LINK GOOGLE MAPS DI BAWAH INI -->
-      <a class="overlay-btn btn-maps" href="https://maps.google.com/?q=-3.319437,114.590752" target="_blank" rel="noopener">
-        Buka Google Maps
-      </a>
-    </section>
+      <!-- PAGE 3: TOMBOL BUKA GMAPS -->
+      <section class="section-box" id="page-3">
+        <video class="scroll-video" src="page3.mp4" muted playsinline preload="auto"></video>
+        <a class="overlay-btn btn-maps" href="https://maps.google.com/?q=-3.319437,114.590752" target="_blank" rel="noopener">
+          Buka Google Maps
+        </a>
+      </section>
 
-    <!-- PAGE 4 -->
-    <section class="section-box" id="page-4">
-      <video class="scroll-video" src="page4.mp4" muted playsinline preload="metadata"></video>
-    </section>
+      <!-- PAGE 4 -->
+      <section class="section-box" id="page-4">
+        <video class="scroll-video" src="page4.mp4" muted playsinline preload="auto"></video>
+      </section>
 
-    <!-- PAGE 5 -->
-    <section class="section-box" id="page-5">
-      <video class="scroll-video" src="page5.mp4" muted playsinline preload="metadata"></video>
-    </section>
+      <!-- PAGE 5 -->
+      <section class="section-box" id="page-5">
+        <video class="scroll-video" src="page5.mp4" muted playsinline preload="auto"></video>
+      </section>
 
-    <!-- PAGE 6 -->
-    <section class="section-box" id="page-6">
-      <video class="scroll-video" src="page6.mp4" muted playsinline preload="metadata"></video>
-    </section>
+      <!-- PAGE 6 -->
+      <section class="section-box" id="page-6">
+        <video class="scroll-video" src="page6.mp4" muted playsinline preload="auto"></video>
+      </section>
 
-    <!-- PAGE 7: 2 TOMBOL COPY REKENING -->
-    <section class="section-box" id="page-7">
-      <video class="scroll-video" src="page7.mp4" muted playsinline preload="metadata"></video>
-      <!-- GANTI NOMOR REKENING DI DALAM copyText('...') -->
-      <button class="overlay-btn btn-copy-1" onclick="copyText('1234567890', this)">
-        Salin No. Rekening
-      </button>
-      <button class="overlay-btn btn-copy-2" onclick="copyText('0987654321', this)">
-        Salin No. Rekening
-      </button>
-    </section>
+      <!-- PAGE 7: 2 TOMBOL COPY REKENING -->
+      <section class="section-box" id="page-7">
+        <video class="scroll-video" src="page7.mp4" muted playsinline preload="auto"></video>
+        <button class="overlay-btn btn-copy-1" onclick="copyText('1234567890', this)">
+          Salin No. Rekening
+        </button>
+        <button class="overlay-btn btn-copy-2" onclick="copyText('0987654321', this)">
+          Salin No. Rekening
+        </button>
+      </section>
 
-    <!-- PAGE 8: PNG KOSONGAN + FORM RSVP & UCAPAN -->
-    <section class="section-box" id="page-8">
-      <img class="bg-media" src="page8.png" alt="RSVP Background" />
+      <!-- PAGE 8: PNG KOSONGAN + FORM RSVP & UCAPAN -->
+      <section class="section-box" id="page-8">
+        <img class="bg-media" src="page8.png" alt="RSVP Background" />
 
-      <div class="rsvp-container">
-        <form id="rsvpForm">
-          <input type="text" id="guestName" placeholder="Nama Lengkap" required />
-          <select id="guestStatus" required>
-            <option value="" disabled selected>Konfirmasi Kehadiran</option>
-            <option value="Hadir">Hadir</option>
-            <option value="Tidak Hadir">Tidak Hadir</option>
-          </select>
-          <textarea id="guestWish" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
-          <button type="submit" class="rsvp-submit-btn" id="submitBtn">Kirim Konfirmasi & Ucapan</button>
-        </form>
-        <div class="rsvp-status" id="rsvpStatus"></div>
+        <div class="rsvp-container">
+          <form id="rsvpForm">
+            <input type="text" id="guestName" placeholder="Nama Lengkap" required />
+            <select id="guestStatus" required>
+              <option value="" disabled selected>Konfirmasi Kehadiran</option>
+              <option value="Hadir">Hadir</option>
+              <option value="Tidak Hadir">Tidak Hadir</option>
+            </select>
+            <textarea id="guestWish" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
+            <button type="submit" class="rsvp-submit-btn" id="submitBtn">Kirim Konfirmasi & Ucapan</button>
+          </form>
+          <div class="rsvp-status" id="rsvpStatus"></div>
 
-        <div class="wishes-list" id="wishesList"></div>
-      </div>
-    </section>
+          <div class="wishes-list" id="wishesList"></div>
+        </div>
+      </section>
 
-    <!-- PAGE 9: PENUTUP -->
-    <section class="section-box" id="page-9">
-      <video class="scroll-video" src="page9.mp4" muted playsinline preload="metadata"></video>
-    </section>
+      <!-- PAGE 9: PENUTUP -->
+      <section class="section-box" id="page-9">
+        <video class="scroll-video" src="page9.mp4" muted playsinline preload="auto"></video>
+      </section>
+    </div>
   </main>
 
   <script>
     /* ============================================================
-       1. MUSIK LATAR & TOMBOL KONTROL DI PAGE 2
+       1. MUSIK LATAR & TRANSISI LOADING KE HALAMAN ISI
        ============================================================ */
     const bgMusic = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicBtn");
-    let musicStartedByUser = false;
+    const loadingScreen = document.getElementById("loadingScreen");
+    const coverPage = document.getElementById("cover-page");
+    const contentPage = document.getElementById("content-page");
 
     function updateMusicButtonLabel() {
-      if (bgMusic.paused) {
-        musicBtn.innerText = "▶";
-      } else {
-        musicBtn.innerText = "❚❚";
-      }
+      musicBtn.innerText = bgMusic.paused ? "▶" : "❚❚";
     }
 
     function playMusicSafely() {
       bgMusic.play().then(() => {
-        musicStartedByUser = true;
         updateMusicButtonLabel();
       }).catch(() => {
         updateMusicButtonLabel();
       });
     }
 
-    function openInvitation() {
-      playMusicSafely();
-      const target = document.getElementById("page-2");
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-
     function toggleMusic() {
       if (bgMusic.paused) {
-        bgMusic.play().then(() => {
-          musicStartedByUser = true;
-          updateMusicButtonLabel();
-        }).catch(() => {});
+        bgMusic.play().then(() => updateMusicButtonLabel()).catch(() => {});
       } else {
         bgMusic.pause();
         updateMusicButtonLabel();
       }
     }
 
-    function handleFirstInteraction() {
-      if (!musicStartedByUser && bgMusic.paused) {
-        playMusicSafely();
-      }
-      window.removeEventListener("touchstart", handleFirstInteraction);
-      window.removeEventListener("click", handleFirstInteraction);
+    // Menunggu media halaman isi siap (maksimal 3.5 detik agar tidak macet)
+    function waitForContentReady() {
+      const contentVideos = Array.from(contentPage.querySelectorAll("video"));
+      const contentImg = contentPage.querySelector("img.bg-media");
+
+      contentVideos.forEach((v) => v.load());
+
+      const videoPromises = contentVideos.map((v) => {
+        if (v.readyState >= 2) return Promise.resolve();
+        return new Promise((resolve) => {
+          const onReady = () => {
+            v.removeEventListener("canplay", onReady);
+            v.removeEventListener("error", onReady);
+            resolve();
+          };
+          v.addEventListener("canplay", onReady, { once: true });
+          v.addEventListener("error", onReady, { once: true });
+        });
+      });
+
+      const imgPromise = contentImg
+        ? (contentImg.complete
+            ? Promise.resolve()
+            : new Promise((resolve) => {
+                contentImg.addEventListener("load", resolve, { once: true });
+                contentImg.addEventListener("error", resolve, { once: true });
+              }))
+        : Promise.resolve();
+
+      const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 3500));
+
+      return Promise.race([
+        Promise.all([...videoPromises, imgPromise]),
+        timeoutPromise
+      ]);
     }
 
-    window.addEventListener("touchstart", handleFirstInteraction, { passive: true });
-    window.addEventListener("click", handleFirstInteraction);
+    async function openInvitationWithLoading() {
+      playMusicSafely();
+      loadingScreen.classList.add("is-active");
+      contentPage.classList.add("is-visible");
+
+      await waitForContentReady();
+
+      document.body.classList.remove("cover-locked");
+      coverPage.style.display = "none";
+      loadingScreen.classList.remove("is-active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      // Mainkan video Page 2 begitu halaman isi terbuka
+      const page2Video = document.querySelector("#page-2 video");
+      if (page2Video && !page2Video.dataset.played) {
+        page2Video.dataset.played = "true";
+        page2Video.play().catch(() => {});
+      }
+    }
 
     /* ============================================================
        2. ANIMASI VIDEO SCROLL-TRIGGERED (DIAM DI FRAME AKHIR)
        ============================================================ */
     const videos = document.querySelectorAll("video.scroll-video");
+
+    function triggerVideoPlay(video) {
+      if (video.dataset.played) return;
+      video.dataset.played = "true";
+      if (video.readyState < 2) {
+        video.load();
+      }
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // Jika gagal autoplay sesaat, coba tampilkan frame awal
+          try {
+            if (video.currentTime === 0) video.currentTime = 0.01;
+          } catch (_) {}
+        });
+      }
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const video = entry.target;
-          if (entry.isIntersecting && !video.dataset.played) {
-            video.play().catch(() => {});
-            video.dataset.played = "true";
+          if (entry.isIntersecting) {
+            triggerVideoPlay(entry.target);
           }
         });
       },
-      { threshold: 0.35 }
+      { threshold: 0.2 }
     );
 
     videos.forEach((video) => {
-      if (!video.hasAttribute("autoplay")) {
-        observer.observe(video);
-      }
+      observer.observe(video);
     });
 
     /* ============================================================
