@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Undangan Pernikahan</title>
+  <style>
+    /* =========================================================================
+       PANEL KONTROL UTAMA: UBAH ANGKA / WARNA / POSISI DI BAGIAN :root INI
+       ========================================================================= */
+    :root {
+      /* Samakan --bg-theme dengan warna latar belakang utama desain videomu */
+      --bg-outer: #111111;
+      --bg-theme: #1e242b;
+
+      /* --- [1] TOMBOL BUKA UNDANGAN (HALAMAN 1 / COVER) --- */
+      --btn1-bottom: 12%;
+      --btn1-left: 50%;
+      --btn1-width: auto;
+      --btn1-padding: 12px 28px;
+      --btn1-font-size: 14px;
+      --btn1-radius: 999px;
+      --btn1-bg: #ffffff;
+      --btn1-text: #1a1a1a;
+
+      /* --- [2] LAYAR LOADING (SAAT PINDAH DARI COVER KE ISI) --- */
+      --loading-bg: rgba(17, 17, 17, 0.92);
+      --loading-text: #ffffff;
+      --loading-spinner: #ffffff;
+      --loading-font-size: 13px;
+
+      /* --- [3] TOMBOL MUSIK DI ATAS PIRINGAN HITAM (PAGE 2) --- */
+      --music-top: 32%;
+      --music-left: 75%;
+      --music-width: 52px;
+      --music-height: 52px;
+      --music-font-size: 18px;
+      --music-radius: 999px;
+      --music-bg: rgba(255, 255, 255, 0.72);
+      --music-text: #111111;
+
+      /* --- [4] TOMBOL GOOGLE MAPS (PAGE 3) --- */
+      --btn3-bottom: 14%;
+      --btn3-left: 50%;
+      --btn3-width: auto;
+      --btn3-padding: 12px 26px;
+      --btn3-font-size: 14px;
+      --btn3-radius: 999px;
+      --btn3-bg: #ffffff;
+      --btn3-text: #1a1a1a;
+
+      /* --- [5] TOMBOL COPY REKENING 1 (PAGE 7) --- */
+      --copy1-top: 46%;
+      --copy1-left: 50%;
+      --copy1-width: 160px;
+      --copy1-padding: 9px 16px;
+      --copy1-font-size: 12px;
+      --copy1-radius: 999px;
+      --copy1-bg: #222222;
+      --copy1-text: #ffffff;
+
+      /* --- [6] TOMBOL COPY REKENING 2 (PAGE 7) --- */
+      --copy2-top: 76%;
+      --copy2-left: 50%;
+      --copy2-width: 160px;
+      --copy2-padding: 9px 16px;
+      --copy2-font-size: 12px;
+      --copy2-radius: 999px;
+      --copy2-bg: #222222;
+      --copy2-text: #ffffff;
+
+      /* --- [7] FORM RSVP & UCAPAN (PAGE 8) --- */
+      --rsvp-top: 16%;
+      --rsvp-width: 86%;
+      --rsvp-bg: rgba(255, 255, 255, 0.85);
+      --rsvp-border: #cccccc;
+      --rsvp-text: #1a1a1a;
+      --rsvp-radius: 14px;
+      --rsvp-btn-bg: #1a1a1a;
+      --rsvp-btn-text: #ffffff;
+      --wishes-max-height: 170px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: auto; /* Lebih responsif saat scroll cepat di HP */
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      display: flex;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body.cover-locked {
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    .invitation-wrapper {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-theme);
+    }
+
+    .cover-screen {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-height: 854px;
+      overflow: hidden;
+      background-color: var(--bg-theme);
+      flex-shrink: 0;
+    }
+
+    .content-screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      background-color: var(--bg-theme);
+    }
+
+    .content-screen.is-visible {
+      display: flex;
+    }
+
+    .section-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      background-color: var(--bg-theme);
+    }
+
+    .cover-screen video,
+    .section-box video,
+    .section-box img.bg-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background-color: var(--bg-theme);
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--loading-bg);
+      color: var(--loading-text);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 999;
+      font-size: var(--loading-font-size);
+    }
+
+    .loading-overlay.is-active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top-color: var(--loading-spinner);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .overlay-btn {
+      position: absolute;
+      transform: translateX(-50%);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      z-index: 10;
+    }
+
+    .overlay-btn:active {
+      transform: translateX(-50%) scale(0.96);
+    }
+
+    .btn-open {
+      bottom: var(--btn1-bottom);
+      left: var(--btn1-left);
+      width: var(--btn1-width);
+      padding: var(--btn1-padding);
+      font-size: var(--btn1-font-size);
+      border-radius: var(--btn1-radius);
+      background-color: var(--btn1-bg);
+      color: var(--btn1-text);
+    }
+
+    .btn-music {
+      position: absolute;
+      top: var(--music-top);
+      left: var(--music-left);
+      transform: translate(-50%, -50%);
+      width: var(--music-width);
+      height: var(--music-height);
+      font-size: var(--music-font-size);
+      border-radius: var(--music-radius);
+      background-color: var(--music-bg);
+      color: var(--music-text);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease;
+      z-index: 10;
+    }
+
+    .btn-music:active {
+      transform: translate(-50%, -50%) scale(0.94);
+    }
+
+    .btn-maps {
+      bottom: var(--btn3-bottom);
+      left: var(--btn3-left);
+      width: var(--btn3-width);
+      padding: var(--btn3-padding);
+      font-size: var(--btn3-font-size);
+      border-radius: var(--btn3-radius);
+      background-color: var(--btn3-bg);
+      color: var(--btn3-text);
+    }
+
+    .btn-copy-1 {
+      top: var(--copy1-top);
+      left: var(--copy1-left);
+      width: var(--copy1-width);
+      padding: var(--copy1-padding);
+      font-size: var(--copy1-font-size);
+      border-radius: var(--copy1-radius);
+      background-color: var(--copy1-bg);
+      color: var(--copy1-text);
+    }
+
+    .btn-copy-2 {
+      top: var(--copy2-top);
+      left: var(--copy2-left);
+      width: var(--copy2-width);
+      padding: var(--copy2-padding);
+      font-size: var(--copy2-font-size);
+      border-radius: var(--copy2-radius);
+      background-color: var(--copy2-bg);
+      color: var(--copy2-text);
+    }
+
+    .rsvp-container {
+      position: absolute;
+      top: var(--rsvp-top);
+      left: 50%;
+      transform: translateX(-50%);
+      width: var(--rsvp-width);
+      background: var(--rsvp-bg);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: var(--rsvp-radius);
+      padding: 16px;
+      color: var(--rsvp-text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      z-index: 10;
+    }
+
+    .rsvp-container input,
+    .rsvp-container select,
+    .rsvp-container textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--rsvp-border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--rsvp-text);
+    }
+
+    .rsvp-container textarea {
+      resize: none;
+      height: 68px;
+    }
+
+    .rsvp-submit-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--rsvp-btn-bg);
+      color: var(--rsvp-btn-text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rsvp-submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .rsvp-status {
+      font-size: 12px;
+      text-align: center;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .wishes-list {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+      max-height: var(--wishes-max-height);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wish-item {
+      background: rgba(255, 255, 255, 0.78);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .wish-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .wish-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+    }
+  </style>
+</head>
+<body class="cover-locked">
+
+  <audio id="bgMusic" src="music.mp3" loop preload="metadata"></audio>
+
+  <div class="loading-overlay" id="loadingScreen">
+    <div class="spinner"></div>
+    <div>Memuat halaman undangan...</div>
+  </div>
+
+  <main class="invitation-wrapper">
+    <!-- HALAMAN 1: COVER -->
+    <section class="cover-screen" id="cover-page">
+      <video id="coverVideo" src="page1.mp4" muted playsinline preload="auto" autoplay></video>
+      <button class="overlay-btn btn-open" onclick="openInvitationWithLoading()">
+        Buka Undangan
+      </button>
+    </section>
+
+    <!-- HALAMAN 2: BAGIAN ISI -->
+    <div class="content-screen" id="content-page">
+      <!-- PAGE 2 + TOMBOL MUSIK -->
+      <section class="section-box" id="page-2" data-index="0">
+        <video class="scroll-video" src="page2.mp4" muted playsinline preload="auto"></video>
+        <button class="btn-music" id="musicBtn" onclick="toggleMusic()" aria-label="Kontrol Musik">▶</button>
+      </section>
+
+      <!-- PAGE 3 + TOMBOL GOOGLE MAPS -->
+      <section class="section-box" id="page-3" data-index="1">
+        <video class="scroll-video" src="page3.mp4" muted playsinline preload="auto"></video>
+        <a class="overlay-btn btn-maps" href="TEMPEL_LINK_GOOGLE_MAPS_DI_SINI" target="_blank" rel="noopener">
+          Buka Google Maps
+        </a>
+      </section>
+
+      <!-- PAGE 4 -->
+      <section class="section-box" id="page-4" data-index="2">
+        <video class="scroll-video" src="page4.mp4" muted playsinline preload="auto"></video>
+      </section>
+
+      <!-- PAGE 5 -->
+      <section class="section-box" id="page-5" data-index="3">
+        <video class="scroll-video" src="page5.mp4" muted playsinline preload="auto"></video>
+      </section>
+
+      <!-- PAGE 6 -->
+      <section class="section-box" id="page-6" data-index="4">
+        <video class="scroll-video" src="page6.mp4" muted playsinline preload="auto"></video>
+      </section>
+
+      <!-- PAGE 7 + 2 TOMBOL COPY REKENING -->
+      <section class="section-box" id="page-7" data-index="5">
+        <video class="scroll-video" src="page7.mp4" muted playsinline preload="auto"></video>
+        <button class="overlay-btn btn-copy-1" onclick="copyText('TEMPEL_NOREK_1_DI_SINI', this)">
+          Salin No. Rekening
+        </button>
+        <button class="overlay-btn btn-copy-2" onclick="copyText('TEMPEL_NOREK_2_DI_SINI', this)">
+          Salin No. Rekening
+        </button>
+      </section>
+
+      <!-- PAGE 8: PNG KOSONGAN + FORM RSVP & UCAPAN -->
+      <section class="section-box" id="page-8" data-index="6">
+        <img class="bg-media" src="page8.png" alt="RSVP Background" />
+
+        <div class="rsvp-container">
+          <form id="rsvpForm">
+            <input type="text" id="guestName" placeholder="Nama Lengkap" required />
+            <select id="guestStatus" required>
+              <option value="" disabled selected>Konfirmasi Kehadiran</option>
+              <option value="Hadir">Hadir</option>
+              <option value="Tidak Hadir">Tidak Hadir</option>
+            </select>
+            <textarea id="guestWish" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
+            <button type="submit" class="rsvp-submit-btn" id="submitBtn">Kirim Konfirmasi & Ucapan</button>
+          </form>
+          <div class="rsvp-status" id="rsvpStatus"></div>
+
+          <div class="wishes-list" id="wishesList"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 9: PENUTUP -->
+      <section class="section-box" id="page-9" data-index="7">
+        <video class="scroll-video" src="page9.mp4" muted playsinline preload="auto"></video>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+    const loadingScreen = document.getElementById("loadingScreen");
+    const coverPage = document.getElementById("cover-page");
+    const contentPage = document.getElementById("content-page");
+
+    function updateMusicButtonLabel() {
+      musicBtn.innerText = bgMusic.paused ? "▶" : "❚❚";
+    }
+
+    function playMusicSafely() {
+      bgMusic.play().then(() => {
+        updateMusicButtonLabel();
+      }).catch(() => {
+        updateMusicButtonLabel();
+      });
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => updateMusicButtonLabel()).catch(() => {});
+      } else {
+        bgMusic.pause();
+        updateMusicButtonLabel();
+      }
+    }
+
+    function waitForFirstContentReady() {
+      const page2Video = document.querySelector("#page-2 video");
+      if (!page2Video) return Promise.resolve();
+
+      page2Video.load();
+
+      const readyPromise = page2Video.readyState >= 2
+        ? Promise.resolve()
+        : new Promise((resolve) => {
+            const done = () => {
+              page2Video.removeEventListener("canplay", done);
+              page2Video.removeEventListener("error", done);
+              resolve();
+            };
+            page2Video.addEventListener("canplay", done, { once: true });
+            page2Video.addEventListener("error", done, { once: true });
+          });
+
+      const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 2000));
+      return Promise.race([readyPromise, timeoutPromise]);
+    }
+
+    async function openInvitationWithLoading() {
+      playMusicSafely();
+      loadingScreen.classList.add("is-active");
+      contentPage.classList.add("is-visible");
+
+      // Mulai siapkan semua video bagian isi di latar belakang
+      const allContentVideos = Array.from(contentPage.querySelectorAll("video.scroll-video"));
+      allContentVideos.forEach((v) => v.load());
+
+      await waitForFirstContentReady();
+
+      document.body.classList.remove("cover-locked");
+      coverPage.style.display = "none";
+      loadingScreen.classList.remove("is-active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      const page2Video = document.querySelector("#page-2 video");
+      if (page2Video) {
+        page2Video.play().catch(() => {});
+      }
+    }
+
+    const boxes = Array.from(contentPage.querySelectorAll(".section-box"));
+    let scrollTimer = null;
+
+    function syncVideosWithScroll() {
+      if (!contentPage.classList.contains("is-visible")) return;
+
+      const viewportCenter = window.innerHeight * 0.5;
+      let activeBox = null;
+      let minDistance = Infinity;
+
+      boxes.forEach((box) => {
+        const rect = box.getBoundingClientRect();
+        const boxCenter = rect.top + rect.height * 0.5;
+        const dist = Math.abs(boxCenter - viewportCenter);
+
+        if (rect.bottom > 0 && rect.top < window.innerHeight && dist < minDistance) {
+          minDistance = dist;
+          activeBox = box;
+        }
+      });
+
+      boxes.forEach((box) => {
+        const video = box.querySelector("video.scroll-video");
+        if (!video) return;
+
+        if (box === activeBox) {
+          if (video.readyState === 0) {
+            video.load();
+          }
+          // Putar video aktif jika belum selesai dan sedang pause
+          if (!video.ended && video.paused) {
+            video.play().catch(() => {});
+          }
+        } else {
+          // Jeda video di section lain agar decoder HP fokus pada section aktif
+          if (!video.paused && !video.ended) {
+            video.pause();
+          }
+        }
+      });
+    }
+
+    window.addEventListener("scroll", () => {
+      if (scrollTimer) clearTimeout(scrollTimer);
+      syncVideosWithScroll();
+      // Cek ulang sesaat setelah scroll berhenti (sangat membantu saat scroll cepat)
+      scrollTimer = setTimeout(syncVideosWithScroll, 120);
+    }, { passive: true });
+
+    function copyText(accountNumber, btnElement) {
+      const originalText = btnElement.innerText;
+      navigator.clipboard.writeText(accountNumber).then(() => {
+        btnElement.innerText = "Tersalin!";
+        setTimeout(() => {
+          btnElement.innerText = originalText;
+        }, 2000);
+      }).catch(() => {
+        alert("Nomor rekening: " + accountNumber);
+      });
+    }
+
+    const GOOGLE_SCRIPT_URL = "TEMPEL_URL_GOOGLE_SCRIPT_DI_SINI";
+
+    const rsvpForm = document.getElementById("rsvpForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const rsvpStatus = document.getElementById("rsvpStatus");
+    const wishesList = document.getElementById("wishesList");
+
+    function renderWishItem(nama, status, ucapan) {
+      const item = document.createElement("div");
+      item.className = "wish-item";
+      item.innerHTML = `
+        <div class="wish-header">
+          <span>${escapeHtml(nama)}</span>
+          <span class="wish-badge">${escapeHtml(status)}</span>
+        </div>
+        <div>${escapeHtml(ucapan)}</div>
+      `;
+      wishesList.prepend(item);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadWishes() {
+      if (!GOOGLE_SCRIPT_URL.startsWith("http")) return;
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL);
+        const data = await res.json();
+        wishesList.innerHTML = "";
+        data.forEach((row) => {
+          renderWishItem(row.nama, row.status, row.ucapan);
+        });
+      } catch (err) {
+        console.log("Gagal memuat ucapan:", err);
+      }
+    }
+
+    rsvpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nama = document.getElementById("guestName").value.trim();
+      const status = document.getElementById("guestStatus").value;
+      const ucapan = document.getElementById("guestWish").value.trim();
+
+      if (!nama || !status || !ucapan) return;
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Mengirim...";
+      rsvpStatus.innerText = "";
+
+      try {
+        if (GOOGLE_SCRIPT_URL.startsWith("http")) {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nama, status, ucapan })
+          });
+        }
+        renderWishItem(nama, status, ucapan);
+        rsvpForm.reset();
+        rsvpStatus.innerText = "Terima kasih, konfirmasi & ucapanmu tersimpan!";
+      } catch (err) {
+        rsvpStatus.innerText = "Gagal mengirim, coba lagi ya.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Kirim Konfirmasi & Ucapan";
+      }
+    });
+
+    loadWishes();
+  </script>
+</body>
+</html>
