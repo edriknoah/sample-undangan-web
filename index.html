@@ -11,7 +11,7 @@
     :root {
       /* Samakan --bg-theme dengan warna latar belakang utama desain videomu */
       --bg-outer: #111111;
-      --bg-theme: #1e242b;
+      --bg-theme: #d9e2e7;
 
       /* --- [1] TOMBOL BUKA UNDANGAN (HALAMAN 1 / COVER) --- */
       --btn1-bottom: 12%;
@@ -22,6 +22,7 @@
       --btn1-radius: 999px;
       --btn1-bg: #ffffff;
       --btn1-text: #1a1a1a;
+      --btn1-opacity: 1;                  /* 0 = bening penuh, 0.5 = setengah, 1 = solid */
 
       /* --- [2] LAYAR LOADING (SAAT PINDAH DARI COVER KE ISI) --- */
       --loading-bg: rgba(17, 17, 17, 0.92);
@@ -38,6 +39,7 @@
       --music-radius: 999px;
       --music-bg: rgba(255, 255, 255, 0.72);
       --music-text: #111111;
+      --music-opacity: 1;                 /* 0 sampai 1 */
 
       /* --- [4] TOMBOL GOOGLE MAPS (PAGE 3) --- */
       --btn3-bottom: 14%;
@@ -48,6 +50,7 @@
       --btn3-radius: 999px;
       --btn3-bg: #ffffff;
       --btn3-text: #1a1a1a;
+      --btn3-opacity: 1;                  /* 0 sampai 1 */
 
       /* --- [5] TOMBOL COPY REKENING 1 (PAGE 7) --- */
       --copy1-top: 46%;
@@ -58,6 +61,7 @@
       --copy1-radius: 999px;
       --copy1-bg: #222222;
       --copy1-text: #ffffff;
+      --copy1-opacity: 1;                 /* 0 sampai 1 */
 
       /* --- [6] TOMBOL COPY REKENING 2 (PAGE 7) --- */
       --copy2-top: 76%;
@@ -68,6 +72,7 @@
       --copy2-radius: 999px;
       --copy2-bg: #222222;
       --copy2-text: #ffffff;
+      --copy2-opacity: 1;                 /* 0 sampai 1 */
 
       /* --- [7] FORM RSVP & UCAPAN (PAGE 8) --- */
       --rsvp-top: 16%;
@@ -78,6 +83,7 @@
       --rsvp-radius: 14px;
       --rsvp-btn-bg: #1a1a1a;
       --rsvp-btn-text: #ffffff;
+      --rsvp-btn-opacity: 1;              /* 0 sampai 1 */
       --wishes-max-height: 170px;
     }
 
@@ -207,6 +213,7 @@
       border-radius: var(--btn1-radius);
       background-color: var(--btn1-bg);
       color: var(--btn1-text);
+      opacity: var(--btn1-opacity);
     }
 
     .btn-music {
@@ -229,6 +236,7 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
       transition: transform 0.15s ease;
       z-index: 10;
+      opacity: var(--music-opacity);
     }
 
     .btn-music:active {
@@ -244,6 +252,7 @@
       border-radius: var(--btn3-radius);
       background-color: var(--btn3-bg);
       color: var(--btn3-text);
+      opacity: var(--btn3-opacity);
     }
 
     .btn-copy-1 {
@@ -255,6 +264,7 @@
       border-radius: var(--copy1-radius);
       background-color: var(--copy1-bg);
       color: var(--copy1-text);
+      opacity: var(--copy1-opacity);
     }
 
     .btn-copy-2 {
@@ -266,6 +276,7 @@
       border-radius: var(--copy2-radius);
       background-color: var(--copy2-bg);
       color: var(--copy2-text);
+      opacity: var(--copy2-opacity);
     }
 
     .rsvp-container {
@@ -313,6 +324,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      opacity: var(--rsvp-btn-opacity);
     }
 
     .rsvp-submit-btn:disabled {
