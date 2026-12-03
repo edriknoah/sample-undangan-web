@@ -6,23 +6,25 @@
   <title>Undangan Pernikahan</title>
   <style>
     /* =========================================================================
-       PANEL KONTROL UTAMA: UBAH ANGKA / WARNA / POSISI DI BAGIAN :root INI
+       PANEL KONTROL UTAMA: SEMUA BISA DIATUR DI SINI
+       - Transparansi/opacity: 0 (bening penuh) s.d. 1 (penuh/solid)
+       - Warna: bisa pakai #hex, rgba(r,g,b,alpha), atau transparent
        ========================================================================= */
     :root {
       /* Samakan --bg-theme dengan warna latar belakang utama desain videomu */
       --bg-outer: #111111;
-      --bg-theme: #d9e2e7;
+      --bg-theme: #ffffff;
 
       /* --- [1] TOMBOL BUKA UNDANGAN (HALAMAN 1 / COVER) --- */
-      --btn1-bottom: 12%;
+      --btn1-bottom: 19.5%;
       --btn1-left: 50%;
       --btn1-width: auto;
-      --btn1-padding: 12px 28px;
-      --btn1-font-size: 14px;
+      --btn1-padding: 11px 26px;
+      --btn1-font-size: 13px;
       --btn1-radius: 999px;
-      --btn1-bg: #ffffff;
-      --btn1-text: #657d89;
-      --btn1-opacity: 0.9;                  /* 0 = bening penuh, 0.5 = setengah, 1 = solid */
+      --btn1-bg: #728894;
+      --btn1-text: #ffffff;
+      --btn1-opacity: 1;
 
       /* --- [2] LAYAR LOADING (SAAT PINDAH DARI COVER KE ISI) --- */
       --loading-bg: rgba(17, 17, 17, 0.92);
@@ -30,61 +32,78 @@
       --loading-spinner: #ffffff;
       --loading-font-size: 13px;
 
-      /* --- [3] TOMBOL MUSIK DI ATAS PIRINGAN HITAM (PAGE 2) --- */
-      --music-top: 62%;
-      --music-left: 70%;
-      --music-width: 52px;
-      --music-height: 52px;
-      --music-font-size: 18px;
+      /* --- [3] TOMBOL MUSIK (PAGE 2) --- */
+      --music-top: 59%;
+      --music-left: 68.5%;
+      --music-width: 66px;
+      --music-height: 66px;
+      --music-font-size: 20px;
       --music-radius: 999px;
-      --music-bg: rgba(255, 255, 255, 0.72);
-      --music-text: #111111;
-      --music-opacity: 1;                 /* 0 sampai 1 */
+      --music-bg: #6b8896;
+      --music-text: #ffffff;
+      --music-opacity: 1;
 
       /* --- [4] TOMBOL GOOGLE MAPS (PAGE 3) --- */
-      --btn3-bottom: 39%;
-      --btn3-left: 57%;
+      --btn3-top: 54%;
+      --btn3-left: 60.7%;
       --btn3-width: auto;
-      --btn3-padding: 12px 26px;
-      --btn3-font-size: 14px;
+      --btn3-padding: 10px 22px;
+      --btn3-font-size: 12px;
       --btn3-radius: 999px;
-      --btn3-bg: #d9e2e7;
+      --btn3-bg: #6f8895;
       --btn3-text: #ffffff;
-      --btn3-opacity: 0.8;                  /* 0 sampai 1 */
+      --btn3-opacity: 1;
 
-      /* --- [5] TOMBOL COPY REKENING 1 (PAGE 7) --- */
-      --copy1-top: 51%;
-      --copy1-left: 50%;
-      --copy1-width: 160px;
-      --copy1-padding: 9px 16px;
-      --copy1-font-size: 12px;
+      /* --- [5] TOMBOL COPY REKENING 1 (PAGE 7 - ATAS) --- */
+      --copy1-top: 53.5%;
+      --copy1-left: 35.5%;
+      --copy1-width: 148px;
+      --copy1-padding: 8px 14px;
+      --copy1-font-size: 11px;
       --copy1-radius: 999px;
-      --copy1-bg: #8f8f8f;
-      --copy1-text: #000000;
-      --copy1-opacity: 0.7;                 /* 0 sampai 1 */
+      --copy1-bg: #c4c5c6;
+      --copy1-text: #181818;
+      --copy1-opacity: 1;
 
-      /* --- [6] TOMBOL COPY REKENING 2 (PAGE 7) --- */
-      --copy2-top: 83%;
-      --copy2-left: 50%;
-      --copy2-width: 160px;
-      --copy2-padding: 9px 16px;
-      --copy2-font-size: 12px;
+      /* --- [6] TOMBOL COPY REKENING 2 (PAGE 7 - BAWAH) --- */
+      --copy2-top: 84.5%;
+      --copy2-left: 35.5%;
+      --copy2-width: 148px;
+      --copy2-padding: 8px 14px;
+      --copy2-font-size: 11px;
       --copy2-radius: 999px;
-      --copy2-bg: #8f8f8f;
-      --copy2-text: #000000;
-      --copy2-opacity: 0.7;                 /* 0 sampai 1 */
+      --copy2-bg: #c4c5c6;
+      --copy2-text: #181818;
+      --copy2-opacity: 1;
 
-      /* --- [7] FORM RSVP & UCAPAN (PAGE 8) --- */
+      /* --- [7] FORM RSVP & UCAPAN (PAGE 8 - LATAR LUAR BENING, BOX WARNA TOMBOL) --- */
       --rsvp-top: 16%;
       --rsvp-width: 86%;
-      --rsvp-bg: transparent;             /* Bening penuh tanpa warna latar */
-      --rsvp-border: #cccccc;
-      --rsvp-text: #1a1a1a;
-      --rsvp-radius: 14px;
-      --rsvp-btn-bg: #1a1a1a;
+      --rsvp-bg: transparent;
+      --rsvp-box-bg: #6b8896;
+      --rsvp-box-opacity: 0.94;
+      --rsvp-box-text: #ffffff;
+      --rsvp-box-radius: 14px;
+      --rsvp-field-bg: rgba(255, 255, 255, 0.92);
+      --rsvp-field-text: #1a1a1a;
+      --rsvp-border: rgba(255, 255, 255, 0.35);
+      --rsvp-btn-bg: #536d7a;
       --rsvp-btn-text: #ffffff;
-      --rsvp-btn-opacity: 1;              /* 0 sampai 1 */
+      --rsvp-btn-opacity: 1;
+      --rsvp-wish-bg: rgba(255, 255, 255, 0.18);
       --wishes-max-height: 170px;
+
+      /* --- [8] BOX COUNTDOWN (PAGE 9) --- */
+      --cd-top: 73.5%;
+      --cd-left: 50%;
+      --cd-width: 71%;
+      --cd-height: 11%;
+      --cd-radius: 10px;
+      --cd-bg: rgba(107, 136, 150, 0.95);
+      --cd-text: #ffffff;
+      --cd-opacity: 1;
+      --cd-num-size: 18px;
+      --cd-label-size: 9px;
     }
 
     * {
@@ -94,7 +113,7 @@
     }
 
     html {
-      scroll-behavior: auto; /* Lebih responsif saat scroll cepat di HP */
+      scroll-behavior: auto;
     }
 
     body {
@@ -189,24 +208,21 @@
 
     .overlay-btn {
       position: absolute;
-      transform: translateX(-50%);
       border: none;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       text-align: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
       transition: transform 0.15s ease, opacity 0.2s ease;
       z-index: 10;
-    }
-
-    .overlay-btn:active {
-      transform: translateX(-50%) scale(0.96);
     }
 
     .btn-open {
       bottom: var(--btn1-bottom);
       left: var(--btn1-left);
+      transform: translateX(-50%);
       width: var(--btn1-width);
       padding: var(--btn1-padding);
       font-size: var(--btn1-font-size);
@@ -214,6 +230,10 @@
       background-color: var(--btn1-bg);
       color: var(--btn1-text);
       opacity: var(--btn1-opacity);
+    }
+
+    .btn-open:active {
+      transform: translateX(-50%) scale(0.96);
     }
 
     .btn-music {
@@ -227,16 +247,16 @@
       border-radius: var(--music-radius);
       background-color: var(--music-bg);
       color: var(--music-text);
+      opacity: var(--music-opacity);
       border: none;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
       transition: transform 0.15s ease;
       z-index: 10;
-      opacity: var(--music-opacity);
     }
 
     .btn-music:active {
@@ -244,8 +264,9 @@
     }
 
     .btn-maps {
-      bottom: var(--btn3-bottom);
+      top: var(--btn3-top);
       left: var(--btn3-left);
+      transform: translate(-50%, -50%);
       width: var(--btn3-width);
       padding: var(--btn3-padding);
       font-size: var(--btn3-font-size);
@@ -255,9 +276,69 @@
       opacity: var(--btn3-opacity);
     }
 
+    .btn-maps:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .countdown-box {
+      position: absolute;
+      top: var(--cd-top);
+      left: var(--cd-left);
+      transform: translate(-50%, -50%);
+      width: var(--cd-width);
+      height: var(--cd-height);
+      min-height: 68px;
+      border-radius: var(--cd-radius);
+      background-color: var(--cd-bg);
+      color: var(--cd-text);
+      opacity: var(--cd-opacity);
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 8px 12px;
+      z-index: 10;
+    }
+
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+    }
+
+    .cd-num {
+      font-size: var(--cd-num-size);
+      font-weight: 700;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cd-label {
+      font-size: var(--cd-label-size);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .cd-separator {
+      font-size: var(--cd-num-size);
+      font-weight: 600;
+      opacity: 0.75;
+      margin-bottom: 10px;
+    }
+
+    .cd-done-text {
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
     .btn-copy-1 {
       top: var(--copy1-top);
       left: var(--copy1-left);
+      transform: translate(-50%, -50%);
       width: var(--copy1-width);
       padding: var(--copy1-padding);
       font-size: var(--copy1-font-size);
@@ -267,9 +348,14 @@
       opacity: var(--copy1-opacity);
     }
 
+    .btn-copy-1:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
     .btn-copy-2 {
       top: var(--copy2-top);
       left: var(--copy2-left);
+      transform: translate(-50%, -50%);
       width: var(--copy2-width);
       padding: var(--copy2-padding);
       font-size: var(--copy2-font-size);
@@ -279,6 +365,10 @@
       opacity: var(--copy2-opacity);
     }
 
+    .btn-copy-2:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
     .rsvp-container {
       position: absolute;
       top: var(--rsvp-top);
@@ -286,16 +376,22 @@
       transform: translateX(-50%);
       width: var(--rsvp-width);
       background: var(--rsvp-bg);
-      box-shadow: none;
-      border-radius: var(--rsvp-radius);
-      padding: 16px;
-      color: var(--rsvp-text);
       z-index: 10;
     }
 
-    .rsvp-container input,
-    .rsvp-container select,
-    .rsvp-container textarea {
+    .rsvp-box {
+      width: 100%;
+      background-color: var(--rsvp-box-bg);
+      opacity: var(--rsvp-box-opacity);
+      color: var(--rsvp-box-text);
+      border-radius: var(--rsvp-box-radius);
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    .rsvp-box input,
+    .rsvp-box select,
+    .rsvp-box textarea {
       width: 100%;
       padding: 10px 12px;
       margin-bottom: 10px;
@@ -303,11 +399,11 @@
       border-radius: 8px;
       font-size: 13px;
       font-family: inherit;
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--rsvp-text);
+      background: var(--rsvp-field-bg);
+      color: var(--rsvp-field-text);
     }
 
-    .rsvp-container textarea {
+    .rsvp-box textarea {
       resize: none;
       height: 68px;
     }
@@ -319,10 +415,10 @@
       border-radius: 8px;
       background-color: var(--rsvp-btn-bg);
       color: var(--rsvp-btn-text);
+      opacity: var(--rsvp-btn-opacity);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      opacity: var(--rsvp-btn-opacity);
     }
 
     .rsvp-submit-btn:disabled {
@@ -340,7 +436,7 @@
     .wishes-list {
       margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px solid rgba(0, 0, 0, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
       max-height: var(--wishes-max-height);
       overflow-y: auto;
       display: flex;
@@ -349,7 +445,7 @@
     }
 
     .wish-item {
-      background: rgba(255, 255, 255, 0.78);
+      background: var(--rsvp-wish-bg);
       padding: 8px 10px;
       border-radius: 8px;
       font-size: 12px;
@@ -369,7 +465,7 @@
       font-weight: 600;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.22);
     }
   </style>
 </head>
@@ -387,7 +483,7 @@
     <section class="cover-screen" id="cover-page">
       <video id="coverVideo" src="page1.mp4" muted playsinline preload="auto" autoplay></video>
       <button class="overlay-btn btn-open" onclick="openInvitationWithLoading()">
-        Buka Undangan
+        BUKA UNDANGAN
       </button>
     </section>
 
@@ -403,7 +499,7 @@
       <section class="section-box" id="page-3" data-index="1">
         <video class="scroll-video" src="page3.mp4" muted playsinline preload="auto"></video>
         <a class="overlay-btn btn-maps" href="TEMPEL_LINK_GOOGLE_MAPS_DI_SINI" target="_blank" rel="noopener">
-          Buka Google Maps
+          BUKA GOOGLE MAPS
         </a>
       </section>
 
@@ -426,10 +522,10 @@
       <section class="section-box" id="page-7" data-index="5">
         <video class="scroll-video" src="page7.mp4" muted playsinline preload="auto"></video>
         <button class="overlay-btn btn-copy-1" onclick="copyText('TEMPEL_NOREK_1_DI_SINI', this)">
-          Salin No. Rekening
+          SALIN NO. REKENING
         </button>
         <button class="overlay-btn btn-copy-2" onclick="copyText('TEMPEL_NOREK_2_DI_SINI', this)">
-          Salin No. Rekening
+          SALIN NO. REKENING
         </button>
       </section>
 
@@ -438,30 +534,100 @@
         <img class="bg-media" src="page8.png" alt="RSVP Background" />
 
         <div class="rsvp-container">
-          <form id="rsvpForm">
-            <input type="text" id="guestName" placeholder="Nama Lengkap" required />
-            <select id="guestStatus" required>
-              <option value="" disabled selected>Konfirmasi Kehadiran</option>
-              <option value="Hadir">Hadir</option>
-              <option value="Tidak Hadir">Tidak Hadir</option>
-            </select>
-            <textarea id="guestWish" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
-            <button type="submit" class="rsvp-submit-btn" id="submitBtn">Kirim Konfirmasi & Ucapan</button>
-          </form>
-          <div class="rsvp-status" id="rsvpStatus"></div>
+          <div class="rsvp-box">
+            <form id="rsvpForm">
+              <input type="text" id="guestName" placeholder="Nama Lengkap" required />
+              <select id="guestStatus" required>
+                <option value="" disabled selected>Konfirmasi Kehadiran</option>
+                <option value="Hadir">Hadir</option>
+                <option value="Tidak Hadir">Tidak Hadir</option>
+              </select>
+              <textarea id="guestWish" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
+              <button type="submit" class="rsvp-submit-btn" id="submitBtn">Kirim Konfirmasi & Ucapan</button>
+            </form>
+            <div class="rsvp-status" id="rsvpStatus"></div>
 
-          <div class="wishes-list" id="wishesList"></div>
+            <div class="wishes-list" id="wishesList"></div>
+          </div>
         </div>
       </section>
 
-      <!-- PAGE 9: PENUTUP -->
+      <!-- PAGE 9: PENUTUP + BOX COUNTDOWN -->
       <section class="section-box" id="page-9" data-index="7">
         <video class="scroll-video" src="page9.mp4" muted playsinline preload="auto"></video>
+
+        <div class="countdown-box" id="countdownBox" aria-label="Hitung Mundur Acara">
+          <div class="cd-unit">
+            <span class="cd-num" id="cdDays">00</span>
+            <span class="cd-label">Hari</span>
+          </div>
+          <span class="cd-separator">:</span>
+          <div class="cd-unit">
+            <span class="cd-num" id="cdHours">00</span>
+            <span class="cd-label">Jam</span>
+          </div>
+          <span class="cd-separator">:</span>
+          <div class="cd-unit">
+            <span class="cd-num" id="cdMinutes">00</span>
+            <span class="cd-label">Menit</span>
+          </div>
+          <span class="cd-separator">:</span>
+          <div class="cd-unit">
+            <span class="cd-num" id="cdSeconds">00</span>
+            <span class="cd-label">Detik</span>
+          </div>
+        </div>
       </section>
     </div>
   </main>
 
   <script>
+    /* =========================================================================
+       PENGATURAN WAKTU COUNTDOWN (UBAH TANGGAL & JAM TARGET DI SINI)
+       ========================================================================= */
+    const COUNTDOWN_TARGET = "2027-06-20T09:00:00+08:00";
+    const COUNTDOWN_DONE_TEXT = "Hari Bahagia Telah Tiba";
+
+    function pad2(n) {
+      return String(Math.max(0, n)).padStart(2, "0");
+    }
+
+    function updateCountdown() {
+      const box = document.getElementById("countdownBox");
+      if (!box) return;
+
+      const targetTime = new Date(COUNTDOWN_TARGET).getTime();
+      const now = Date.now();
+      const diff = targetTime - now;
+
+      if (Number.isNaN(targetTime)) return;
+
+      if (diff <= 0) {
+        box.innerHTML = `<div class="cd-done-text">${escapeHtml(COUNTDOWN_DONE_TEXT)}</div>`;
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      const dEl = document.getElementById("cdDays");
+      const hEl = document.getElementById("cdHours");
+      const mEl = document.getElementById("cdMinutes");
+      const sEl = document.getElementById("cdSeconds");
+
+      if (dEl && hEl && mEl && sEl) {
+        dEl.innerText = pad2(days);
+        hEl.innerText = pad2(hours);
+        mEl.innerText = pad2(minutes);
+        sEl.innerText = pad2(seconds);
+      }
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
     const bgMusic = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicBtn");
     const loadingScreen = document.getElementById("loadingScreen");
@@ -511,12 +677,13 @@
       return Promise.race([readyPromise, timeoutPromise]);
     }
 
+    let currentActiveBox = null;
+
     async function openInvitationWithLoading() {
       playMusicSafely();
       loadingScreen.classList.add("is-active");
       contentPage.classList.add("is-visible");
 
-      // Mulai siapkan semua video bagian isi di latar belakang
       const allContentVideos = Array.from(contentPage.querySelectorAll("video.scroll-video"));
       allContentVideos.forEach((v) => v.load());
 
@@ -527,60 +694,109 @@
       loadingScreen.classList.remove("is-active");
       window.scrollTo({ top: 0, behavior: "instant" });
 
-      const page2Video = document.querySelector("#page-2 video");
+      const firstBox = document.getElementById("page-2");
+      currentActiveBox = firstBox;
+      const page2Video = firstBox ? firstBox.querySelector("video.scroll-video") : null;
       if (page2Video) {
+        try { page2Video.currentTime = 0; } catch (_) {}
         page2Video.play().catch(() => {});
       }
     }
 
+    /* =========================================================================
+       PUTAR ULANG SAAT MASUK LAYAR + STABIL SAAT SCROLL CEPAT
+       ========================================================================= */
     const boxes = Array.from(contentPage.querySelectorAll(".section-box"));
-    let scrollTimer = null;
+    let scrollDebounceTimer = null;
+    let rafId = null;
 
-    function syncVideosWithScroll() {
-      if (!contentPage.classList.contains("is-visible")) return;
+    function replayVideoFromStart(video) {
+      if (!video) return;
+      if (video.readyState === 0) {
+        video.load();
+      }
 
-      const viewportCenter = window.innerHeight * 0.5;
-      let activeBox = null;
-      let minDistance = Infinity;
-
-      boxes.forEach((box) => {
-        const rect = box.getBoundingClientRect();
-        const boxCenter = rect.top + rect.height * 0.5;
-        const dist = Math.abs(boxCenter - viewportCenter);
-
-        if (rect.bottom > 0 && rect.top < window.innerHeight && dist < minDistance) {
-          minDistance = dist;
-          activeBox = box;
+      const startPlay = () => {
+        try {
+          video.currentTime = 0;
+        } catch (_) {}
+        const p = video.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {});
         }
-      });
+      };
 
+      if (video.readyState >= 1) {
+        startPlay();
+      } else {
+        video.addEventListener("loadedmetadata", startPlay, { once: true });
+      }
+    }
+
+    function pauseInactiveVideos(activeBox) {
       boxes.forEach((box) => {
+        if (box === activeBox) return;
         const video = box.querySelector("video.scroll-video");
-        if (!video) return;
-
-        if (box === activeBox) {
-          if (video.readyState === 0) {
-            video.load();
-          }
-          // Putar video aktif jika belum selesai dan sedang pause
-          if (!video.ended && video.paused) {
-            video.play().catch(() => {});
-          }
-        } else {
-          // Jeda video di section lain agar decoder HP fokus pada section aktif
-          if (!video.paused && !video.ended) {
-            video.pause();
-          }
+        if (video && !video.paused) {
+          video.pause();
         }
       });
     }
 
-    window.addEventListener("scroll", () => {
-      if (scrollTimer) clearTimeout(scrollTimer);
-      syncVideosWithScroll();
-      // Cek ulang sesaat setelah scroll berhenti (sangat membantu saat scroll cepat)
-      scrollTimer = setTimeout(syncVideosWithScroll, 120);
-    }, { passive: true });
+    function evaluateActiveSection(shouldReplayOnEnter) {
+      if (!contentPage.classList.contains("is-visible")) return;
+
+      const viewportCenter = window.innerHeight * 0.5;
+      let candidateBox = null;
+      let minDistance = Infinity;
+
+      boxes.forEach((box) => {
+        const rect = box.getBoundingClientRect();
+        const visibleHeight = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+        if (visibleHeight <= 0) return;
+
+        const boxCenter = rect.top + rect.height * 0.5;
+        const dist = Math.abs(boxCenter - viewportCenter);
+
+        if (dist < minDistance) {
+          minDistance = dist;
+          candidateBox = box;
+        }
+      });
+
+      if (!candidateBox) return;
+
+      pauseInactiveVideos(candidateBox);
+
+      const activeVideo = candidateBox.querySelector("video.scroll-video");
+      if (!activeVideo) {
+        currentActiveBox = candidateBox;
+        return;
+      }
+
+      const isNewSection = candidateBox !== currentActiveBox;
+
+      if (isNewSection && shouldReplayOnEnter) {
+        currentActiveBox = candidateBox;
+        replayVideoFromStart(activeVideo);
+      } else if (!isNewSection && activeVideo.paused && !activeVideo.ended) {
+        activeVideo.play().catch(() => {});
+      }
+    }
+
+    function handleScroll() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        evaluateActiveSection(false);
+      });
+
+      if (scrollDebounceTimer) clearTimeout(scrollDebounceTimer);
+      scrollDebounceTimer = setTimeout(() => {
+        evaluateActiveSection(true);
+      }, 150);
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     function copyText(accountNumber, btnElement) {
       const originalText = btnElement.innerText;
