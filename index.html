@@ -35,8 +35,8 @@
       /* --- [3] TOMBOL MUSIK (PAGE 2) --- */
       --music-top: 59.5%;
       --music-left: 70.7%;
-      --music-width: 66px;
-      --music-height: 66px;
+      --music-width: 68px;
+      --music-height: 68px;
       --music-font-size: 20px;
       --music-radius: 999px;
       --music-bg: #6b8896;
@@ -47,8 +47,8 @@
       --btn3-top: 54%;
       --btn3-left: 60.7%;
       --btn3-width: auto;
-      --btn3-padding: 10px 22px;
-      --btn3-font-size: 12px;
+      --btn3-padding: 9px 20px;
+      --btn3-font-size: 11px;
       --btn3-radius: 999px;
       --btn3-bg: #6f8895;
       --btn3-text: #ffffff;
@@ -467,6 +467,36 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
     }
+    /* --- TAMBAHAN: ANIMASI FADE-IN TOMBOL & BOX --- */
+    .btn-open,
+    .btn-music,
+    .btn-maps,
+    .btn-copy-1,
+    .btn-copy-2,
+    .rsvp-box,
+    .countdown-box {
+      opacity: 0;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Tombol cover langsung fade-in saat tampil */
+    .cover-screen .btn-open {
+      opacity: var(--btn1-opacity, 1);
+      animation: fadeCoverBtn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeCoverBtn {
+      from { opacity: 0; }
+      to { opacity: var(--btn1-opacity, 1); }
+    }
+
+    /* Elemen di halaman isi muncul fade-in saat section-nya aktif */
+    .section-box.is-revealed .btn-music { opacity: var(--music-opacity, 1); }
+    .section-box.is-revealed .btn-maps { opacity: var(--btn3-opacity, 1); }
+    .section-box.is-revealed .btn-copy-1 { opacity: var(--copy1-opacity, 1); }
+    .section-box.is-revealed .btn-copy-2 { opacity: var(--copy2-opacity, 1); }
+    .section-box.is-revealed .rsvp-box { opacity: var(--rsvp-box-opacity, 0.94); }
+    .section-box.is-revealed .countdown-box { opacity: var(--cd-opacity, 1); }
   </style>
 </head>
 <body class="cover-locked">
@@ -885,6 +915,72 @@
     });
 
     loadWishes();
+    /* --- TAMBAHAN: SAKLAR ULANG AWAL VS. STUCK DI FRAME AKHIR --- */
+    const REPLAY_VIDEO_ON_ENTER = true; // ganti ke false jika mau diam di frame akhir saja
+
+    const _boxes = Array.from(document.querySelectorAll("#content-page .section-box"));
+    let _lastActiveSection = null;
+    let _settleTimer = null;
+
+    function _revealAndHandleSection(isSettled) {
+      const contentEl = document.getElementById("content-page");
+      if (!contentEl || !contentEl.classList.contains("is-visible")) return;
+
+      const midY = window.innerHeight * 0.5;
+      let activeBox = null;
+      let bestDist = Infinity;
+
+      _boxes.forEach((box) => {
+        const r = box.getBoundingClientRect();
+        if (r.bottom <= 0 || r.top >= window.innerHeight) return;
+        const d = Math.abs((r.top + r.height * 0.5) - midY);
+        if (d < bestDist) {
+          bestDist = d;
+          activeBox = box;
+        }
+      });
+
+      if (!activeBox) return;
+      activeBox.classList.add("is-revealed");
+
+      if (!isSettled) return;
+
+      const vid = activeBox.querySelector("video.scroll-video");
+      const isNew = activeBox !== _lastActiveSection;
+      _lastActiveSection = activeBox;
+
+      if (!vid) return;
+
+      if (REPLAY_VIDEO_ON_ENTER) {
+        if (isNew) {
+          try { vid.currentTime = 0; } catch (_) {}
+          vid.play().catch(() => {});
+        }
+      } else {
+        // Mode stuck di frame akhir: tidak di-reset ke 0 saat scroll balik
+        if (!vid.ended && vid.paused) {
+          vid.play().catch(() => {});
+        }
+      }
+    }
+
+    // Reveal halaman pertama saat dibuka
+    const _openBtn = document.querySelector(".btn-open");
+    if (_openBtn) {
+      _openBtn.addEventListener("click", () => {
+        setTimeout(() => {
+          const firstBox = document.getElementById("page-2");
+          if (firstBox) firstBox.classList.add("is-revealed");
+          _lastActiveSection = firstBox || null;
+        }, 350);
+      });
+    }
+
+    window.addEventListener("scroll", () => {
+      _revealAndHandleSection(false);
+      if (_settleTimer) clearTimeout(_settleTimer);
+      _settleTimer = setTimeout(() => _revealAndHandleSection(true), 150);
+    }, { passive: true });
   </script>
 </body>
 </html>
