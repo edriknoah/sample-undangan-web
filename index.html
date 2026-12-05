@@ -9,11 +9,15 @@
        PANEL KONTROL UTAMA: SEMUA BISA DIATUR DI SINI
        - Transparansi/opacity: 0 (bening penuh) s.d. 1 (penuh/solid)
        - Warna: bisa pakai #hex, rgba(r,g,b,alpha), atau transparent
+       - Kecepatan fade-in: atur lewat --fade-duration (misal 0.9s - 1.4s)
        ========================================================================= */
     :root {
       /* Samakan --bg-theme dengan warna latar belakang utama desain videomu */
       --bg-outer: #111111;
       --bg-theme: #d9e2e7;
+
+      /* Kecepatan animasi fade-in tombol & box (sedang: 1.1s) */
+      --fade-duration: 1.1s;
 
       /* --- [1] TOMBOL BUKA UNDANGAN (HALAMAN 1 / COVER) --- */
       --btn1-bottom: 19.5%;
@@ -218,7 +222,7 @@
       text-align: center;
       letter-spacing: 0.4px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
-      transition: transform 0.15s ease, opacity 0.65s ease;
+      transition: transform 0.15s ease, opacity var(--fade-duration) ease;
       z-index: 20;
     }
 
@@ -232,10 +236,14 @@
       border-radius: var(--btn1-radius);
       background-color: var(--btn1-bg);
       color: var(--btn1-text);
+      opacity: var(--btn1-opacity);
+    }
+
+    .btn-open.is-fade-init {
       opacity: 0;
     }
 
-    .btn-open.is-shown {
+    .btn-open.is-fade-in {
       opacity: var(--btn1-opacity);
     }
 
@@ -262,7 +270,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-      transition: transform 0.15s ease, opacity 0.65s ease;
+      transition: transform 0.15s ease, opacity var(--fade-duration) ease;
       z-index: 20;
     }
 
@@ -303,7 +311,7 @@
       align-items: center;
       justify-content: space-evenly;
       padding: 8px 12px;
-      transition: opacity 0.65s ease;
+      transition: opacity var(--fade-duration) ease;
       z-index: 20;
     }
 
@@ -395,7 +403,7 @@
       border-radius: var(--rsvp-box-radius);
       padding: 16px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
-      transition: opacity 0.65s ease;
+      transition: opacity var(--fade-duration) ease;
     }
 
     .rsvp-box input,
@@ -507,156 +515,4 @@
     <!-- HALAMAN 2: BAGIAN ISI -->
     <div class="content-screen" id="content-page">
       <!-- PAGE 2 + TOMBOL MUSIK -->
-      <section class="section-box" id="page-2" data-index="0">
-        <video class="scroll-video" src="page2.mp4" muted playsinline preload="auto"></video>
-        <button type="button" class="btn-music" id="musicBtn" onclick="toggleMusic()" aria-label="Kontrol Musik">▶</button>
-      </section>
-
-      <!-- PAGE 3 + TOMBOL GOOGLE MAPS -->
-      <section class="section-box" id="page-3" data-index="1">
-        <video class="scroll-video" src="page3.mp4" muted playsinline preload="auto"></video>
-        <a class="overlay-btn btn-maps" href="https://maps.app.goo.gl/mtd8wDR14AUHo5As5" target="_blank" rel="noopener">
-          BUKA GOOGLE MAPS
-        </a>
-      </section>
-
-      <!-- PAGE 4 -->
-      <section class="section-box" id="page-4" data-index="2">
-        <video class="scroll-video" src="page4.mp4" muted playsinline preload="auto"></video>
-      </section>
-
-      <!-- PAGE 5 -->
-      <section class="section-box" id="page-5" data-index="3">
-        <video class="scroll-video" src="page5.mp4" muted playsinline preload="auto"></video>
-      </section>
-
-      <!-- PAGE 6 -->
-      <section class="section-box" id="page-6" data-index="4">
-        <video class="scroll-video" src="page6.mp4" muted playsinline preload="auto"></video>
-      </section>
-
-      <!-- PAGE 7 + 2 TOMBOL COPY REKENING -->
-      <section class="section-box" id="page-7" data-index="5">
-        <video class="scroll-video" src="page7.mp4" muted playsinline preload="auto"></video>
-        <button type="button" class="overlay-btn btn-copy-1" onclick="copyText('6669993435', this)">
-          SALIN NO. REKENING
-        </button>
-        <button type="button" class="overlay-btn btn-copy-2" onclick="copyText('6669993435', this)">
-          SALIN NO. REKENING
-        </button>
-      </section>
-
-      <!-- PAGE 8: PNG KOSONGAN + FORM RSVP & UCAPAN -->
-      <section class="section-box" id="page-8" data-index="6">
-        <img class="bg-media" src="page8.png" alt="RSVP Background" />
-
-        <div class="rsvp-container">
-          <div class="rsvp-box">
-            <form id="rsvpForm">
-              <input type="text" id="guestName" placeholder="Nama Lengkap" required />
-              <select id="guestStatus" required>
-                <option value="" disabled selected>Konfirmasi Kehadiran</option>
-                <option value="Hadir">Hadir</option>
-                <option value="Tidak Hadir">Tidak Hadir</option>
-              </select>
-              <textarea id="guestWish" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
-              <button type="submit" class="rsvp-submit-btn" id="submitBtn">Kirim Konfirmasi & Ucapan</button>
-            </form>
-            <div class="rsvp-status" id="rsvpStatus"></div>
-
-            <div class="wishes-list" id="wishesList"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- PAGE 9: PENUTUP + BOX COUNTDOWN -->
-      <section class="section-box" id="page-9" data-index="7">
-        <video class="scroll-video" src="page9.mp4" muted playsinline preload="auto"></video>
-
-        <div class="countdown-box" id="countdownBox" aria-label="Hitung Mundur Acara">
-          <div class="cd-unit">
-            <span class="cd-num" id="cdDays">00</span>
-            <span class="cd-label">Hari</span>
-          </div>
-          <span class="cd-separator">:</span>
-          <div class="cd-unit">
-            <span class="cd-num" id="cdHours">00</span>
-            <span class="cd-label">Jam</span>
-          </div>
-          <span class="cd-separator">:</span>
-          <div class="cd-unit">
-            <span class="cd-num" id="cdMinutes">00</span>
-            <span class="cd-label">Menit</span>
-          </div>
-          <span class="cd-separator">:</span>
-          <div class="cd-unit">
-            <span class="cd-num" id="cdSeconds">00</span>
-            <span class="cd-label">Detik</span>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-/* --- FORCE KLIK TOMBOL BUKA UNDANGAN --- */
-    (function () {
-      const btn = document.getElementById("openInvitationBtn");
-      if (!btn) return;
-
-      let triggered = false;
-      function handleOpenTrigger(e) {
-        if (triggered) return;
-        triggered = true;
-        if (e && e.preventDefault) e.preventDefault();
-        if (e && e.stopPropagation) e.stopPropagation();
-
-        try {
-          if (typeof openInvitationWithLoading === "function") {
-            openInvitationWithLoading();
-          } else {
-            document.body.classList.remove("cover-locked");
-            const cov = document.getElementById("cover-page");
-            const cont = document.getElementById("content-page");
-            if (cov) cov.style.display = "none";
-            if (cont) cont.classList.add("is-visible");
-          }
-        } catch (err) {
-          console.error(err);
-        } finally {
-          setTimeout(() => { triggered = false; }, 1000);
-        }
-      }
-
-      btn.style.zIndex = "9999";
-      btn.style.pointerEvents = "auto";
-      btn.addEventListener("click", handleOpenTrigger, { passive: false });
-      btn.addEventListener("touchend", handleOpenTrigger, { passive: false });
-    })();
-  <script>
-    /* =========================================================================
-       OPSI PERILAKU VIDEO SAAT MASUK SECTION:
-       - true  : putar ulang dari awal (0) saat kembali masuk ke section aktif
-       - false : tidak diulang ke 0 saat scroll balik; jika sudah selesai,
-                 tetap diam di frame akhir
-       ========================================================================= */
-    const REPLAY_VIDEO_ON_ENTER = true;
-
-    /* =========================================================================
-       PENGATURAN WAKTU COUNTDOWN (UBAH TANGGAL & JAM TARGET DI SINI)
-       ========================================================================= */
-    const COUNTDOWN_TARGET = "2027-02-14T08:00:00+08:00";
-    const COUNTDOWN_DONE_TEXT = "Hari Bahagia Telah Tiba";
-
-    // Fade-in tombol cover tanpa mengganggu klik
-    window.addEventListener("DOMContentLoaded", () => {
-      const openBtn = document.getElementById("openInvitationBtn");
-      if (openBtn) {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            openBtn.classList.add("is-shown");
-          });
-        });
-      }
-    });
-
-    function pad2(n) {
-      return String(
+      <section class="section-box" id="page-
