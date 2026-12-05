@@ -597,7 +597,40 @@
       </section>
     </div>
   </main>
+/* --- FORCE KLIK TOMBOL BUKA UNDANGAN --- */
+    (function () {
+      const btn = document.getElementById("openInvitationBtn");
+      if (!btn) return;
 
+      let triggered = false;
+      function handleOpenTrigger(e) {
+        if (triggered) return;
+        triggered = true;
+        if (e && e.preventDefault) e.preventDefault();
+        if (e && e.stopPropagation) e.stopPropagation();
+
+        try {
+          if (typeof openInvitationWithLoading === "function") {
+            openInvitationWithLoading();
+          } else {
+            document.body.classList.remove("cover-locked");
+            const cov = document.getElementById("cover-page");
+            const cont = document.getElementById("content-page");
+            if (cov) cov.style.display = "none";
+            if (cont) cont.classList.add("is-visible");
+          }
+        } catch (err) {
+          console.error(err);
+        } finally {
+          setTimeout(() => { triggered = false; }, 1000);
+        }
+      }
+
+      btn.style.zIndex = "9999";
+      btn.style.pointerEvents = "auto";
+      btn.addEventListener("click", handleOpenTrigger, { passive: false });
+      btn.addEventListener("touchend", handleOpenTrigger, { passive: false });
+    })();
   <script>
     /* =========================================================================
        OPSI PERILAKU VIDEO SAAT MASUK SECTION:
