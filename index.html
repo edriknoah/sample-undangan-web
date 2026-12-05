@@ -168,6 +168,9 @@
     .cover-screen video,
     .section-box video,
     .section-box img.bg-media {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -216,7 +219,7 @@
       letter-spacing: 0.4px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
       transition: transform 0.15s ease, opacity 0.65s ease;
-      z-index: 10;
+      z-index: 20;
     }
 
     .btn-open {
@@ -230,16 +233,14 @@
       background-color: var(--btn1-bg);
       color: var(--btn1-text);
       opacity: 0;
-      animation: fadeCoverBtn 0.65s ease 0.15s forwards;
+    }
+
+    .btn-open.is-shown {
+      opacity: var(--btn1-opacity);
     }
 
     .btn-open:active {
       transform: translateX(-50%) scale(0.96);
-    }
-
-    @keyframes fadeCoverBtn {
-      from { opacity: 0; }
-      to { opacity: var(--btn1-opacity); }
     }
 
     .btn-music {
@@ -262,7 +263,7 @@
       justify-content: center;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
       transition: transform 0.15s ease, opacity 0.65s ease;
-      z-index: 10;
+      z-index: 20;
     }
 
     .btn-music:active {
@@ -303,7 +304,7 @@
       justify-content: space-evenly;
       padding: 8px 12px;
       transition: opacity 0.65s ease;
-      z-index: 10;
+      z-index: 20;
     }
 
     .cd-unit {
@@ -383,7 +384,7 @@
       transform: translateX(-50%);
       width: var(--rsvp-width);
       background: var(--rsvp-bg);
-      z-index: 10;
+      z-index: 20;
     }
 
     .rsvp-box {
@@ -498,7 +499,7 @@
     <!-- HALAMAN 1: COVER -->
     <section class="cover-screen" id="cover-page">
       <video id="coverVideo" src="page1.mp4" muted playsinline preload="auto" autoplay></video>
-      <button class="overlay-btn btn-open" onclick="openInvitationWithLoading()">
+      <button type="button" class="overlay-btn btn-open" id="openInvitationBtn" onclick="openInvitationWithLoading()">
         BUKA UNDANGAN
       </button>
     </section>
@@ -508,7 +509,7 @@
       <!-- PAGE 2 + TOMBOL MUSIK -->
       <section class="section-box" id="page-2" data-index="0">
         <video class="scroll-video" src="page2.mp4" muted playsinline preload="auto"></video>
-        <button class="btn-music" id="musicBtn" onclick="toggleMusic()" aria-label="Kontrol Musik">▶</button>
+        <button type="button" class="btn-music" id="musicBtn" onclick="toggleMusic()" aria-label="Kontrol Musik">▶</button>
       </section>
 
       <!-- PAGE 3 + TOMBOL GOOGLE MAPS -->
@@ -537,4 +538,92 @@
       <!-- PAGE 7 + 2 TOMBOL COPY REKENING -->
       <section class="section-box" id="page-7" data-index="5">
         <video class="scroll-video" src="page7.mp4" muted playsinline preload="auto"></video>
-        <button class="overlay
+        <button type="button" class="overlay-btn btn-copy-1" onclick="copyText('6669993435', this)">
+          SALIN NO. REKENING
+        </button>
+        <button type="button" class="overlay-btn btn-copy-2" onclick="copyText('6669993435', this)">
+          SALIN NO. REKENING
+        </button>
+      </section>
+
+      <!-- PAGE 8: PNG KOSONGAN + FORM RSVP & UCAPAN -->
+      <section class="section-box" id="page-8" data-index="6">
+        <img class="bg-media" src="page8.png" alt="RSVP Background" />
+
+        <div class="rsvp-container">
+          <div class="rsvp-box">
+            <form id="rsvpForm">
+              <input type="text" id="guestName" placeholder="Nama Lengkap" required />
+              <select id="guestStatus" required>
+                <option value="" disabled selected>Konfirmasi Kehadiran</option>
+                <option value="Hadir">Hadir</option>
+                <option value="Tidak Hadir">Tidak Hadir</option>
+              </select>
+              <textarea id="guestWish" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
+              <button type="submit" class="rsvp-submit-btn" id="submitBtn">Kirim Konfirmasi & Ucapan</button>
+            </form>
+            <div class="rsvp-status" id="rsvpStatus"></div>
+
+            <div class="wishes-list" id="wishesList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 9: PENUTUP + BOX COUNTDOWN -->
+      <section class="section-box" id="page-9" data-index="7">
+        <video class="scroll-video" src="page9.mp4" muted playsinline preload="auto"></video>
+
+        <div class="countdown-box" id="countdownBox" aria-label="Hitung Mundur Acara">
+          <div class="cd-unit">
+            <span class="cd-num" id="cdDays">00</span>
+            <span class="cd-label">Hari</span>
+          </div>
+          <span class="cd-separator">:</span>
+          <div class="cd-unit">
+            <span class="cd-num" id="cdHours">00</span>
+            <span class="cd-label">Jam</span>
+          </div>
+          <span class="cd-separator">:</span>
+          <div class="cd-unit">
+            <span class="cd-num" id="cdMinutes">00</span>
+            <span class="cd-label">Menit</span>
+          </div>
+          <span class="cd-separator">:</span>
+          <div class="cd-unit">
+            <span class="cd-num" id="cdSeconds">00</span>
+            <span class="cd-label">Detik</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /* =========================================================================
+       OPSI PERILAKU VIDEO SAAT MASUK SECTION:
+       - true  : putar ulang dari awal (0) saat kembali masuk ke section aktif
+       - false : tidak diulang ke 0 saat scroll balik; jika sudah selesai,
+                 tetap diam di frame akhir
+       ========================================================================= */
+    const REPLAY_VIDEO_ON_ENTER = true;
+
+    /* =========================================================================
+       PENGATURAN WAKTU COUNTDOWN (UBAH TANGGAL & JAM TARGET DI SINI)
+       ========================================================================= */
+    const COUNTDOWN_TARGET = "2027-02-14T08:00:00+08:00";
+    const COUNTDOWN_DONE_TEXT = "Hari Bahagia Telah Tiba";
+
+    // Fade-in tombol cover tanpa mengganggu klik
+    window.addEventListener("DOMContentLoaded", () => {
+      const openBtn = document.getElementById("openInvitationBtn");
+      if (openBtn) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            openBtn.classList.add("is-shown");
+          });
+        });
+      }
+    });
+
+    function pad2(n) {
+      return String(
