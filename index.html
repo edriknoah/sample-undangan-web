@@ -500,7 +500,7 @@
   <main class="invitation-wrapper">
     <!-- HALAMAN 1: COVER -->
     <section class="cover-screen" id="cover-page">
-      <video id="coverVideo" src="page1.mp4" muted playsinline preload="auto" autoplay></video>
+      <video id="coverVideo" src="page1.mp4" muted playsinline preload="metadata"></video>
       <button type="button" class="overlay-btn btn-open" id="openInvitationBtn">
         BUKA UNDANGAN
       </button>
@@ -670,93 +670,72 @@
 
     function playMusicSafely() {
       if (!bgMusic) return;
-      bgMusic.play().then(() => {
-        updateMusicButtonLabel();
-      }).catch(() => {
-        updateMusicButtonLabel();
-      });
+      try {
+        const p = bgMusic.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => updateMusicButtonLabel()).catch(() => updateMusicButtonLabel());
+        }
+      } catch (_) {}
     }
 
     function toggleMusic() {
       if (!bgMusic) return;
       if (bgMusic.paused) {
-        bgMusic.play().then(() => updateMusicButtonLabel()).catch(() => {});
+        playMusicSafely();
       } else {
         bgMusic.pause();
         updateMusicButtonLabel();
       }
     }
 
-    function waitForFirstContentReady() {
-      const page2Video = document.querySelector("#page-2 video");
-      if (!page2Video) return Promise.resolve();
-
-      try { page2Video.load(); } catch (_) {}
-
-      const readyPromise = page2Video.readyState >= 2
-        ? Promise.resolve()
-        : new Promise((resolve) => {
-            const done = () => {
-              page2Video.removeEventListener("canplay", done);
-              page2Video.removeEventListener("error", done);
-              resolve();
-            };
-            page2Video.addEventListener("canplay", done, { once: true });
-            page2Video.addEventListener("error", done, { once: true });
-          });
-
-      const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 1500));
-      return Promise.race([readyPromise, timeoutPromise]);
-    }
-
     const boxes = Array.from(contentPage ? contentPage.querySelectorAll(".section-box") : []);
     let currentActiveBox = null;
-    let isOpening = false;
+    let hasOpenedInvitation = false;
 
-    async function openInvitationWithLoading() {
-      if (isOpening) return;
-      isOpening = true;
+    function openInvitation() {
+      if (hasOpenedInvitation) return;
+      hasOpenedInvitation = true;
+
+      playMusicSafely();
+
+      if (contentPage) contentPage.classList.add("is-visible");
+      document.body.classList.remove("cover-locked");
+      if (coverPage) coverPage.style.display = "none";
+      if (loadingScreen) loadingScreen.classList.remove("is-active");
 
       try {
-        playMusicSafely();
-        if (loadingScreen) loadingScreen.classList.add("is-active");
-        if (contentPage) contentPage.classList.add("is-visible");
+        window.scrollTo(0, 0);
+      } catch (_) {}
 
-        const allContentVideos = contentPage
-          ? Array.from(contentPage.querySelectorAll("video.scroll-video"))
-          : [];
-        allContentVideos.forEach((v) => {
-          try { v.load(); } catch (_) {}
-        });
+      const firstBox = document.getElementById("page-2");
+      currentActiveBox = firstBox;
+      if (firstBox) {
+        requestAnimationFrame(() => firstBox.classList.add("is-revealed"));
+      }
 
-        await waitForFirstContentReady();
+      const allContentVideos = contentPage
+        ? Array.from(contentPage.querySelectorAll("video.scroll-video"))
+        : [];
+      allContentVideos.forEach((v) => {
+        try { v.load(); } catch (_) {}
+      });
 
-        document.body.classList.remove("cover-locked");
-        if (coverPage) coverPage.style.display = "none";
-        if (loadingScreen) loadingScreen.classList.remove("is-active");
-        window.scrollTo({ top: 0, behavior: "instant" });
-
-        const firstBox = document.getElementById("page-2");
-        currentActiveBox = firstBox;
-        if (firstBox) {
-          requestAnimationFrame(() => firstBox.classList.add("is-revealed"));
-        }
-        const page2Video = firstBox ? firstBox.querySelector("video.scroll-video") : null;
-        if (page2Video) {
-          try { page2Video.currentTime = 0; } catch (_) {}
-          page2Video.play().catch(() => {});
-        }
-      } finally {
-        isOpening = false;
+      const page2Video = firstBox ? firstBox.querySelector("video.scroll-video") : null;
+      if (page2Video) {
+        try { page2Video.currentTime = 0; } catch (_) {}
+        try {
+          const vp = page2Video.play();
+          if (vp && typeof vp.catch === "function") vp.catch(() => {});
+        } catch (_) {}
       }
     }
 
-    // Pasang event listener langsung ke tombol buka undangan
     const openBtnEl = document.getElementById("openInvitationBtn");
     if (openBtnEl) {
       openBtnEl.addEventListener("click", (e) => {
         e.preventDefault();
-        openInvitationWithLoading();
+        e.stopPropagation();
+        openInvitation();
       });
     }
 
@@ -771,17 +750,15 @@
 
       const runPlay = () => {
         if (shouldReplay) {
-          try {
-            video.currentTime = 0;
-          } catch (_) {}
+          try { video.currentTime = 0; } catch (_) {}
         }
         if (!shouldReplay && video.ended) {
           return;
         }
-        const p = video.play();
-        if (p && typeof p.catch === "function") {
-          p.catch(() => {});
-        }
+        try {
+          const p = video.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {}
       };
 
       if (video.readyState >= 1) {
@@ -796,7 +773,7 @@
         if (box === activeBox) return;
         const video = box.querySelector("video.scroll-video");
         if (video && !video.paused) {
-          video.pause();
+          try { video.pause(); } catch (_) {}
         }
       });
     }
@@ -837,4 +814,120 @@
 
       if (isNewSection && allowReplay) {
         currentActiveBox = candidateBox;
-        startActive
+        startActiveVideo(activeVideo, REPLAY_VIDEO_ON_ENTER);
+      } else if (!isNewSection && activeVideo.paused && !activeVideo.ended) {
+        try {
+          const p = activeVideo.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function handleScroll() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        evaluateActiveSection(false);
+      });
+
+      if (scrollDebounceTimer) clearTimeout(scrollDebounceTimer);
+      scrollDebounceTimer = setTimeout(() => {
+        evaluateActiveSection(true);
+      }, 150);
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    function copyText(accountNumber, btnElement) {
+      const originalText = btnElement.innerText;
+      navigator.clipboard.writeText(accountNumber).then(() => {
+        btnElement.innerText = "Tersalin!";
+        setTimeout(() => {
+          btnElement.innerText = originalText;
+        }, 2000);
+      }).catch(() => {
+        alert("Nomor rekening: " + accountNumber);
+      });
+    }
+
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwVptYS3sWIujYAYe8MuAUg9Js6JgdPIW03AGsDCPE9fCuv3DDdockNCiLpxIS5Zgsh/exec";
+
+    const rsvpForm = document.getElementById("rsvpForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const rsvpStatus = document.getElementById("rsvpStatus");
+    const wishesList = document.getElementById("wishesList");
+
+    function renderWishItem(nama, status, ucapan) {
+      if (!wishesList) return;
+      const item = document.createElement("div");
+      item.className = "wish-item";
+      item.innerHTML = `
+        <div class="wish-header">
+          <span>${escapeHtml(nama)}</span>
+          <span class="wish-badge">${escapeHtml(status)}</span>
+        </div>
+        <div>${escapeHtml(ucapan)}</div>
+      `;
+      wishesList.prepend(item);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadWishes() {
+      if (!GOOGLE_SCRIPT_URL.startsWith("http")) return;
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL);
+        const data = await res.json();
+        if (!wishesList) return;
+        wishesList.innerHTML = "";
+        data.forEach((row) => {
+          renderWishItem(row.nama, row.status, row.ucapan);
+        });
+      } catch (err) {
+        console.log("Gagal memuat ucapan:", err);
+      }
+    }
+
+    if (rsvpForm) {
+      rsvpForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nama = document.getElementById("guestName").value.trim();
+        const status = document.getElementById("guestStatus").value;
+        const ucapan = document.getElementById("guestWish").value.trim();
+
+        if (!nama || !status || !ucapan) return;
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Mengirim...";
+        rsvpStatus.innerText = "";
+
+        try {
+          if (GOOGLE_SCRIPT_URL.startsWith("http")) {
+            await fetch(GOOGLE_SCRIPT_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ nama, status, ucapan })
+            });
+          }
+          renderWishItem(nama, status, ucapan);
+          rsvpForm.reset();
+          rsvpStatus.innerText = "Terima kasih, konfirmasi & ucapanmu tersimpan!";
+        } catch (err) {
+          rsvpStatus.innerText = "Gagal mengirim, coba lagi ya.";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerText = "Kirim Konfirmasi & Ucapan";
+        }
+      });
+    }
+
+    loadWishes();
+  </script>
+</body>
+</html>
