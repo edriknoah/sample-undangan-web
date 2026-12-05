@@ -215,7 +215,7 @@
       text-align: center;
       letter-spacing: 0.4px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
-      transition: transform 0.15s ease, opacity 0.2s ease;
+      transition: transform 0.15s ease, opacity 0.65s ease;
       z-index: 10;
     }
 
@@ -229,11 +229,17 @@
       border-radius: var(--btn1-radius);
       background-color: var(--btn1-bg);
       color: var(--btn1-text);
-      opacity: var(--btn1-opacity);
+      opacity: 0;
+      animation: fadeCoverBtn 0.65s ease 0.15s forwards;
     }
 
     .btn-open:active {
       transform: translateX(-50%) scale(0.96);
+    }
+
+    @keyframes fadeCoverBtn {
+      from { opacity: 0; }
+      to { opacity: var(--btn1-opacity); }
     }
 
     .btn-music {
@@ -247,7 +253,7 @@
       border-radius: var(--music-radius);
       background-color: var(--music-bg);
       color: var(--music-text);
-      opacity: var(--music-opacity);
+      opacity: 0;
       border: none;
       font-weight: 600;
       cursor: pointer;
@@ -255,7 +261,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, opacity 0.65s ease;
       z-index: 10;
     }
 
@@ -273,7 +279,7 @@
       border-radius: var(--btn3-radius);
       background-color: var(--btn3-bg);
       color: var(--btn3-text);
-      opacity: var(--btn3-opacity);
+      opacity: 0;
     }
 
     .btn-maps:active {
@@ -291,11 +297,12 @@
       border-radius: var(--cd-radius);
       background-color: var(--cd-bg);
       color: var(--cd-text);
-      opacity: var(--cd-opacity);
+      opacity: 0;
       display: flex;
       align-items: center;
       justify-content: space-evenly;
       padding: 8px 12px;
+      transition: opacity 0.65s ease;
       z-index: 10;
     }
 
@@ -345,7 +352,7 @@
       border-radius: var(--copy1-radius);
       background-color: var(--copy1-bg);
       color: var(--copy1-text);
-      opacity: var(--copy1-opacity);
+      opacity: 0;
     }
 
     .btn-copy-1:active {
@@ -362,7 +369,7 @@
       border-radius: var(--copy2-radius);
       background-color: var(--copy2-bg);
       color: var(--copy2-text);
-      opacity: var(--copy2-opacity);
+      opacity: 0;
     }
 
     .btn-copy-2:active {
@@ -382,11 +389,12 @@
     .rsvp-box {
       width: 100%;
       background-color: var(--rsvp-box-bg);
-      opacity: var(--rsvp-box-opacity);
+      opacity: 0;
       color: var(--rsvp-box-text);
       border-radius: var(--rsvp-box-radius);
       padding: 16px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+      transition: opacity 0.65s ease;
     }
 
     .rsvp-box input,
@@ -467,36 +475,14 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
     }
-    /* --- TAMBAHAN: ANIMASI FADE-IN TOMBOL & BOX --- */
-    .btn-open,
-    .btn-music,
-    .btn-maps,
-    .btn-copy-1,
-    .btn-copy-2,
-    .rsvp-box,
-    .countdown-box {
-      opacity: 0;
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
 
-    /* Tombol cover langsung fade-in saat tampil */
-    .cover-screen .btn-open {
-      opacity: var(--btn1-opacity, 1);
-      animation: fadeCoverBtn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    @keyframes fadeCoverBtn {
-      from { opacity: 0; }
-      to { opacity: var(--btn1-opacity, 1); }
-    }
-
-    /* Elemen di halaman isi muncul fade-in saat section-nya aktif */
-    .section-box.is-revealed .btn-music { opacity: var(--music-opacity, 1); }
-    .section-box.is-revealed .btn-maps { opacity: var(--btn3-opacity, 1); }
-    .section-box.is-revealed .btn-copy-1 { opacity: var(--copy1-opacity, 1); }
-    .section-box.is-revealed .btn-copy-2 { opacity: var(--copy2-opacity, 1); }
-    .section-box.is-revealed .rsvp-box { opacity: var(--rsvp-box-opacity, 0.94); }
-    .section-box.is-revealed .countdown-box { opacity: var(--cd-opacity, 1); }
+    /* Trigger fade-in saat section aktif */
+    .section-box.is-revealed .btn-music { opacity: var(--music-opacity); }
+    .section-box.is-revealed .btn-maps { opacity: var(--btn3-opacity); }
+    .section-box.is-revealed .btn-copy-1 { opacity: var(--copy1-opacity); }
+    .section-box.is-revealed .btn-copy-2 { opacity: var(--copy2-opacity); }
+    .section-box.is-revealed .rsvp-box { opacity: var(--rsvp-box-opacity); }
+    .section-box.is-revealed .countdown-box { opacity: var(--cd-opacity); }
   </style>
 </head>
 <body class="cover-locked">
@@ -551,436 +537,4 @@
       <!-- PAGE 7 + 2 TOMBOL COPY REKENING -->
       <section class="section-box" id="page-7" data-index="5">
         <video class="scroll-video" src="page7.mp4" muted playsinline preload="auto"></video>
-        <button class="overlay-btn btn-copy-1" onclick="copyText('6669993435', this)">
-          SALIN NO. REKENING
-        </button>
-        <button class="overlay-btn btn-copy-2" onclick="copyText('6669993435', this)">
-          SALIN NO. REKENING
-        </button>
-      </section>
-
-      <!-- PAGE 8: PNG KOSONGAN + FORM RSVP & UCAPAN -->
-      <section class="section-box" id="page-8" data-index="6">
-        <img class="bg-media" src="page8.png" alt="RSVP Background" />
-
-        <div class="rsvp-container">
-          <div class="rsvp-box">
-            <form id="rsvpForm">
-              <input type="text" id="guestName" placeholder="Nama Lengkap" required />
-              <select id="guestStatus" required>
-                <option value="" disabled selected>Konfirmasi Kehadiran</option>
-                <option value="Hadir">Hadir</option>
-                <option value="Tidak Hadir">Tidak Hadir</option>
-              </select>
-              <textarea id="guestWish" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
-              <button type="submit" class="rsvp-submit-btn" id="submitBtn">Kirim Konfirmasi & Ucapan</button>
-            </form>
-            <div class="rsvp-status" id="rsvpStatus"></div>
-
-            <div class="wishes-list" id="wishesList"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- PAGE 9: PENUTUP + BOX COUNTDOWN -->
-      <section class="section-box" id="page-9" data-index="7">
-        <video class="scroll-video" src="page9.mp4" muted playsinline preload="auto"></video>
-
-        <div class="countdown-box" id="countdownBox" aria-label="Hitung Mundur Acara">
-          <div class="cd-unit">
-            <span class="cd-num" id="cdDays">00</span>
-            <span class="cd-label">Hari</span>
-          </div>
-          <span class="cd-separator">:</span>
-          <div class="cd-unit">
-            <span class="cd-num" id="cdHours">00</span>
-            <span class="cd-label">Jam</span>
-          </div>
-          <span class="cd-separator">:</span>
-          <div class="cd-unit">
-            <span class="cd-num" id="cdMinutes">00</span>
-            <span class="cd-label">Menit</span>
-          </div>
-          <span class="cd-separator">:</span>
-          <div class="cd-unit">
-            <span class="cd-num" id="cdSeconds">00</span>
-            <span class="cd-label">Detik</span>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <script>
-    /* =========================================================================
-       PENGATURAN WAKTU COUNTDOWN (UBAH TANGGAL & JAM TARGET DI SINI)
-       ========================================================================= */
-    const COUNTDOWN_TARGET = "2027-02-14T08:00:00+08:00";
-    const COUNTDOWN_DONE_TEXT = "Hari Bahagia Telah Tiba";
-
-    function pad2(n) {
-      return String(Math.max(0, n)).padStart(2, "0");
-    }
-
-    function updateCountdown() {
-      const box = document.getElementById("countdownBox");
-      if (!box) return;
-
-      const targetTime = new Date(COUNTDOWN_TARGET).getTime();
-      const now = Date.now();
-      const diff = targetTime - now;
-
-      if (Number.isNaN(targetTime)) return;
-
-      if (diff <= 0) {
-        box.innerHTML = `<div class="cd-done-text">${escapeHtml(COUNTDOWN_DONE_TEXT)}</div>`;
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      const dEl = document.getElementById("cdDays");
-      const hEl = document.getElementById("cdHours");
-      const mEl = document.getElementById("cdMinutes");
-      const sEl = document.getElementById("cdSeconds");
-
-      if (dEl && hEl && mEl && sEl) {
-        dEl.innerText = pad2(days);
-        hEl.innerText = pad2(hours);
-        mEl.innerText = pad2(minutes);
-        sEl.innerText = pad2(seconds);
-      }
-    }
-
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-
-    const bgMusic = document.getElementById("bgMusic");
-    const musicBtn = document.getElementById("musicBtn");
-    const loadingScreen = document.getElementById("loadingScreen");
-    const coverPage = document.getElementById("cover-page");
-    const contentPage = document.getElementById("content-page");
-
-    function updateMusicButtonLabel() {
-      musicBtn.innerText = bgMusic.paused ? "▶" : "❚❚";
-    }
-
-    function playMusicSafely() {
-      bgMusic.play().then(() => {
-        updateMusicButtonLabel();
-      }).catch(() => {
-        updateMusicButtonLabel();
-      });
-    }
-
-    function toggleMusic() {
-      if (bgMusic.paused) {
-        bgMusic.play().then(() => updateMusicButtonLabel()).catch(() => {});
-      } else {
-        bgMusic.pause();
-        updateMusicButtonLabel();
-      }
-    }
-
-    function waitForFirstContentReady() {
-      const page2Video = document.querySelector("#page-2 video");
-      if (!page2Video) return Promise.resolve();
-
-      page2Video.load();
-
-      const readyPromise = page2Video.readyState >= 2
-        ? Promise.resolve()
-        : new Promise((resolve) => {
-            const done = () => {
-              page2Video.removeEventListener("canplay", done);
-              page2Video.removeEventListener("error", done);
-              resolve();
-            };
-            page2Video.addEventListener("canplay", done, { once: true });
-            page2Video.addEventListener("error", done, { once: true });
-          });
-
-      const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 2000));
-      return Promise.race([readyPromise, timeoutPromise]);
-    }
-
-    let currentActiveBox = null;
-
-    async function openInvitationWithLoading() {
-      playMusicSafely();
-      loadingScreen.classList.add("is-active");
-      contentPage.classList.add("is-visible");
-
-      const allContentVideos = Array.from(contentPage.querySelectorAll("video.scroll-video"));
-      allContentVideos.forEach((v) => v.load());
-
-      await waitForFirstContentReady();
-
-      document.body.classList.remove("cover-locked");
-      coverPage.style.display = "none";
-      loadingScreen.classList.remove("is-active");
-      window.scrollTo({ top: 0, behavior: "instant" });
-
-      const firstBox = document.getElementById("page-2");
-      currentActiveBox = firstBox;
-      const page2Video = firstBox ? firstBox.querySelector("video.scroll-video") : null;
-      if (page2Video) {
-        try { page2Video.currentTime = 0; } catch (_) {}
-        page2Video.play().catch(() => {});
-      }
-    }
-
-    /* =========================================================================
-       PUTAR ULANG SAAT MASUK LAYAR + STABIL SAAT SCROLL CEPAT
-       ========================================================================= */
-    const boxes = Array.from(contentPage.querySelectorAll(".section-box"));
-    let scrollDebounceTimer = null;
-    let rafId = null;
-
-    function replayVideoFromStart(video) {
-      if (!video) return;
-      if (video.readyState === 0) {
-        video.load();
-      }
-
-      const startPlay = () => {
-        try {
-          video.currentTime = 0;
-        } catch (_) {}
-        const p = video.play();
-        if (p && typeof p.catch === "function") {
-          p.catch(() => {});
-        }
-      };
-
-      if (video.readyState >= 1) {
-        startPlay();
-      } else {
-        video.addEventListener("loadedmetadata", startPlay, { once: true });
-      }
-    }
-
-    function pauseInactiveVideos(activeBox) {
-      boxes.forEach((box) => {
-        if (box === activeBox) return;
-        const video = box.querySelector("video.scroll-video");
-        if (video && !video.paused) {
-          video.pause();
-        }
-      });
-    }
-
-    function evaluateActiveSection(shouldReplayOnEnter) {
-      if (!contentPage.classList.contains("is-visible")) return;
-
-      const viewportCenter = window.innerHeight * 0.5;
-      let candidateBox = null;
-      let minDistance = Infinity;
-
-      boxes.forEach((box) => {
-        const rect = box.getBoundingClientRect();
-        const visibleHeight = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
-        if (visibleHeight <= 0) return;
-
-        const boxCenter = rect.top + rect.height * 0.5;
-        const dist = Math.abs(boxCenter - viewportCenter);
-
-        if (dist < minDistance) {
-          minDistance = dist;
-          candidateBox = box;
-        }
-      });
-
-      if (!candidateBox) return;
-
-      pauseInactiveVideos(candidateBox);
-
-      const activeVideo = candidateBox.querySelector("video.scroll-video");
-      if (!activeVideo) {
-        currentActiveBox = candidateBox;
-        return;
-      }
-
-      const isNewSection = candidateBox !== currentActiveBox;
-
-      if (isNewSection && shouldReplayOnEnter) {
-        currentActiveBox = candidateBox;
-        replayVideoFromStart(activeVideo);
-      } else if (!isNewSection && activeVideo.paused && !activeVideo.ended) {
-        activeVideo.play().catch(() => {});
-      }
-    }
-
-    function handleScroll() {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        evaluateActiveSection(false);
-      });
-
-      if (scrollDebounceTimer) clearTimeout(scrollDebounceTimer);
-      scrollDebounceTimer = setTimeout(() => {
-        evaluateActiveSection(true);
-      }, 150);
-    }
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    function copyText(accountNumber, btnElement) {
-      const originalText = btnElement.innerText;
-      navigator.clipboard.writeText(accountNumber).then(() => {
-        btnElement.innerText = "Tersalin!";
-        setTimeout(() => {
-          btnElement.innerText = originalText;
-        }, 2000);
-      }).catch(() => {
-        alert("Nomor rekening: " + accountNumber);
-      });
-    }
-
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwVptYS3sWIujYAYe8MuAUg9Js6JgdPIW03AGsDCPE9fCuv3DDdockNCiLpxIS5Zgsh/exec";
-
-    const rsvpForm = document.getElementById("rsvpForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const rsvpStatus = document.getElementById("rsvpStatus");
-    const wishesList = document.getElementById("wishesList");
-
-    function renderWishItem(nama, status, ucapan) {
-      const item = document.createElement("div");
-      item.className = "wish-item";
-      item.innerHTML = `
-        <div class="wish-header">
-          <span>${escapeHtml(nama)}</span>
-          <span class="wish-badge">${escapeHtml(status)}</span>
-        </div>
-        <div>${escapeHtml(ucapan)}</div>
-      `;
-      wishesList.prepend(item);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    async function loadWishes() {
-      if (!GOOGLE_SCRIPT_URL.startsWith("http")) return;
-      try {
-        const res = await fetch(GOOGLE_SCRIPT_URL);
-        const data = await res.json();
-        wishesList.innerHTML = "";
-        data.forEach((row) => {
-          renderWishItem(row.nama, row.status, row.ucapan);
-        });
-      } catch (err) {
-        console.log("Gagal memuat ucapan:", err);
-      }
-    }
-
-    rsvpForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const nama = document.getElementById("guestName").value.trim();
-      const status = document.getElementById("guestStatus").value;
-      const ucapan = document.getElementById("guestWish").value.trim();
-
-      if (!nama || !status || !ucapan) return;
-
-      submitBtn.disabled = true;
-      submitBtn.innerText = "Mengirim...";
-      rsvpStatus.innerText = "";
-
-      try {
-        if (GOOGLE_SCRIPT_URL.startsWith("http")) {
-          await fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nama, status, ucapan })
-          });
-        }
-        renderWishItem(nama, status, ucapan);
-        rsvpForm.reset();
-        rsvpStatus.innerText = "Terima kasih, konfirmasi & ucapanmu tersimpan!";
-      } catch (err) {
-        rsvpStatus.innerText = "Gagal mengirim, coba lagi ya.";
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerText = "Kirim Konfirmasi & Ucapan";
-      }
-    });
-
-    loadWishes();
-    /* --- TAMBAHAN: SAKLAR ULANG AWAL VS. STUCK DI FRAME AKHIR --- */
-    const REPLAY_VIDEO_ON_ENTER = true; // ganti ke false jika mau diam di frame akhir saja
-
-    const _boxes = Array.from(document.querySelectorAll("#content-page .section-box"));
-    let _lastActiveSection = null;
-    let _settleTimer = null;
-
-    function _revealAndHandleSection(isSettled) {
-      const contentEl = document.getElementById("content-page");
-      if (!contentEl || !contentEl.classList.contains("is-visible")) return;
-
-      const midY = window.innerHeight * 0.5;
-      let activeBox = null;
-      let bestDist = Infinity;
-
-      _boxes.forEach((box) => {
-        const r = box.getBoundingClientRect();
-        if (r.bottom <= 0 || r.top >= window.innerHeight) return;
-        const d = Math.abs((r.top + r.height * 0.5) - midY);
-        if (d < bestDist) {
-          bestDist = d;
-          activeBox = box;
-        }
-      });
-
-      if (!activeBox) return;
-      activeBox.classList.add("is-revealed");
-
-      if (!isSettled) return;
-
-      const vid = activeBox.querySelector("video.scroll-video");
-      const isNew = activeBox !== _lastActiveSection;
-      _lastActiveSection = activeBox;
-
-      if (!vid) return;
-
-      if (REPLAY_VIDEO_ON_ENTER) {
-        if (isNew) {
-          try { vid.currentTime = 0; } catch (_) {}
-          vid.play().catch(() => {});
-        }
-      } else {
-        // Mode stuck di frame akhir: tidak di-reset ke 0 saat scroll balik
-        if (!vid.ended && vid.paused) {
-          vid.play().catch(() => {});
-        }
-      }
-    }
-
-    // Reveal halaman pertama saat dibuka
-    const _openBtn = document.querySelector(".btn-open");
-    if (_openBtn) {
-      _openBtn.addEventListener("click", () => {
-        setTimeout(() => {
-          const firstBox = document.getElementById("page-2");
-          if (firstBox) firstBox.classList.add("is-revealed");
-          _lastActiveSection = firstBox || null;
-        }, 350);
-      });
-    }
-
-    window.addEventListener("scroll", () => {
-      _revealAndHandleSection(false);
-      if (_settleTimer) clearTimeout(_settleTimer);
-      _settleTimer = setTimeout(() => _revealAndHandleSection(true), 150);
-    }, { passive: true });
-  </script>
-</body>
-</html>
+        <button class="overlay
